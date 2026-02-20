@@ -1,0 +1,138 @@
+/* Designer UI - modern card style */
+
+#designerRoot {
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #060a12, stop:1 #0c1324);
+}
+
+#designerLeft, #designerCenter, #designerRight, #designerDebug {
+    background: rgba(16, 24, 38, 190);
+    border: 1px solid rgba(255, 255, 255, 18);
+    border-radius: 16px;
+}
+
+/* Preview cards */
+#imagePreviewCard {
+    background: rgba(8, 12, 20, 110);
+    border: 1px solid rgba(255, 255, 255, 16);
+    border-radius: 14px;
+}
+
+#imagePreviewTitle {
+    color: rgba(226, 232, 240, 190);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+#imagePreviewAction {
+    background: rgba(255, 255, 255, 14);
+    color: rgba(226, 232, 240, 220);
+    border: 1px solid rgba(255, 255, 255, 18);
+    border-radius: 10px;
+    padding: 6px 10px;
+}
+
+#imagePreviewAction:hover:enabled {
+    background: rgba(255, 255, 255, 18);
+    border: 1px solid rgba(0, 255, 235, 120);
+}
+
+#imagePreviewAction:disabled {
+    background: rgba(255, 255, 255, 8);
+    color: rgba(226, 232, 240, 120);
+    border: 1px solid rgba(255, 255, 255, 10);
+}
+
+#imagePreviewPlaceholder, #imagePreviewBusyText {
+    color: rgba(226, 232, 240, 150);
+}
+
+#imagePreviewImage {
+    background: rgba(0, 0, 0, 35);
+    border-radius: 12px;
+}
+
+#imagePreviewBusyBar {
+    background: rgba(255, 255, 255, 10);
+    border: 1px solid rgba(255, 255, 255, 16);
+    border-radius: 10px;
+    height: 16px;
+    text-align: center;
+    color: rgba(226, 232, 240, 200);
+}
+
+#imagePreviewBusyBar::chunk {
+    border-radius: 10px;
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 rgba(20, 170, 255, 255), stop:1 rgba(0, 255, 235, 255));
+}
+
+/* Debug console */
+#debugTitle {
+    color: rgba(226, 232, 240, 210);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+#debugClearButton {
+    background: rgba(255, 255, 255, 12);
+    color: rgba(226, 232, 240, 220);
+    border: 1px solid rgba(255, 255, 255, 18);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-weight: 600;
+}
+
+#debugClearButton:hover:enabled {
+    background: rgba(255, 255, 255, 18);
+    border: 1px solid rgba(0, 255, 235, 120);
+}
+
+#debugConsole {
+    background: rgba(3, 5, 10, 180);
+    border: 1px solid rgba(255, 255, 255, 12);
+    border-radius: 12px;
+    color: rgba(226, 232, 240, 220);
+    padding: 8px;
+    selection-background-color: rgba(0, 255, 235, 90);
+}
+
+/* Start/Stop buttons: clear enabled/disabled contrast */
+#startButton {
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 rgba(20, 170, 255, 255), stop:1 rgba(0, 255, 235, 255));
+    color: #00121a;
+    border: 1px solid rgba(0, 255, 235, 140);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-weight: 800;
+}
+
+#startButton:hover:enabled {
+    border: 1px solid rgba(0, 255, 235, 200);
+}
+
+#startButton:disabled {
+    background: rgba(255, 255, 255, 10);
+    color: rgba(226, 232, 240, 120);
+    border: 1px solid rgba(255, 255, 255, 12);
+}
+
+#stopButton {
+    background: rgba(255, 255, 255, 12);
+    color: rgba(226, 232, 240, 220);
+    border: 1px solid rgba(255, 255, 255, 18);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-weight: 700;
+    min-width: 72px;
+}
+
+#stopButton:hover:enabled {
+    background: rgba(255, 255, 255, 18);
+    border: 1px solid rgba(255, 80, 80, 160);
+}
+
+#stopButton:disabled {
+    background: rgba(255, 255, 255, 6);
+    color: rgba(226, 232, 240, 110);
+    border: 1px solid rgba(255, 255, 255, 10);
+}
+

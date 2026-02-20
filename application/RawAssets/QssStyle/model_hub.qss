@@ -1,0 +1,154 @@
+/* Model Hub - initial scaffold styles */
+
+QMainWindow {
+    background: #070b12;
+}
+
+#modelHubRoot {
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #060a12, stop:1 #0c1324);
+}
+
+/* Sidebar */
+#sidebar {
+    background: rgba(16, 24, 38, 210);
+    border: 1px solid rgba(255, 255, 255, 18);
+    border-radius: 16px;
+}
+
+#sidebarTitle {
+    color: rgba(226, 232, 240, 180);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+#modelList {
+    background: transparent;
+    border: none;
+    outline: none;
+}
+
+#modelList::item {
+    padding: 12px 12px;
+    margin: 6px 2px;
+    border-radius: 12px;
+    color: rgba(226, 232, 240, 190);
+}
+
+#modelList::item:selected {
+    color: rgba(226, 232, 240, 235);
+    background: rgba(11, 26, 40, 220);
+    border: 1px solid rgba(0, 255, 235, 160);
+}
+
+#modelList::item:hover:!selected {
+    background: rgba(255, 255, 255, 10);
+}
+
+/* Main panels */
+#mainPanel {
+    background: transparent;
+}
+
+#carouselFrame, #previewFrame, #specsFrame, #downloadFrame {
+    background: rgba(16, 24, 38, 190);
+    border: 1px solid rgba(255, 255, 255, 18);
+    border-radius: 16px;
+}
+
+#carouselLabel {
+    color: rgba(226, 232, 240, 210);
+    font-size: 13px;
+}
+
+#modelTitle {
+    color: rgba(226, 232, 240, 245);
+    font-size: 30px;
+    font-weight: 700;
+}
+
+#modelTag {
+    background: rgba(255, 255, 255, 18);
+    border: 1px solid rgba(255, 255, 255, 28);
+    border-radius: 10px;
+    padding: 6px 10px;
+    color: rgba(226, 232, 240, 220);
+    font-size: 12px;
+}
+
+#modelDesc {
+    color: rgba(226, 232, 240, 165);
+    line-height: 1.35;
+}
+
+/* Spec cards */
+#specCard {
+    background: rgba(8, 12, 20, 120);
+    border: 1px solid rgba(255, 255, 255, 16);
+    border-radius: 14px;
+}
+
+#specTitle {
+    color: rgba(226, 232, 240, 150);
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+#specValue {
+    color: rgba(226, 232, 240, 235);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* Download */
+#downloadButton {
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 rgba(20, 170, 255, 255), stop:1 rgba(0, 255, 235, 255));
+    color: #00121a;
+    border: 1px solid rgba(0, 255, 235, 120);
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-weight: 700;
+}
+
+#downloadButton:hover:enabled {
+    border: 1px solid rgba(0, 255, 235, 180);
+}
+
+#downloadButton:disabled {
+    background: rgba(255, 255, 255, 25);
+    color: rgba(226, 232, 240, 160);
+    border: 1px solid rgba(255, 255, 255, 20);
+}
+
+#pauseButton {
+    background: rgba(255, 255, 255, 12);
+    color: rgba(226, 232, 240, 220);
+    border: 1px solid rgba(255, 255, 255, 22);
+    border-radius: 12px;
+    padding: 10px 8px;
+    font-weight: 700;
+}
+
+#pauseButton:hover {
+    background: rgba(255, 255, 255, 18);
+}
+
+#downloadProgress {
+    background: rgba(255, 255, 255, 10);
+    border: 1px solid rgba(255, 255, 255, 16);
+    border-radius: 12px;
+    height: 18px;
+    text-align: center;
+    color: rgba(226, 232, 240, 220);
+}
+
+#downloadProgress::chunk {
+    border-radius: 12px;
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 rgba(20, 170, 255, 255), stop:1 rgba(0, 255, 235, 255));
+}
+
+#progressText {
+    color: rgba(226, 232, 240, 160);
+    font-size: 12px;
+}
+
+

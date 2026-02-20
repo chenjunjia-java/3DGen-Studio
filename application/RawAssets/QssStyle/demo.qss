@@ -1,0 +1,33 @@
+/* Window */
+QWidget {
+    background: #0f172a;   /* slate-900 */
+    color: #e2e8f0;        /* slate-200 */
+    font-size: 14px;
+}
+
+/* Buttons */
+QPushButton {
+    background: #2563eb;   /* blue-600 */
+    color: white;
+    border: 1px solid #1d4ed8; /* blue-700 */
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+QPushButton:hover {
+    background: #1d4ed8;   /* blue-700 */
+}
+QPushButton:pressed {
+    background: #1e40af;   /* blue-800 */
+}
+
+/* Message box */
+QMessageBox {
+    background: #0b1220;
+}
+QMessageBox QLabel {
+    color: #e2e8f0;
+}
+QMessageBox QPushButton {
+    min-width: 96px;
+}
+

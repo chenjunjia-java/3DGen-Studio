@@ -1,0 +1,45 @@
+# --- OS / IDE ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+.vscode/
+.idea/
+.cursor/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+
+.venv/
+venv/
+ENV/
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# --- Logs / temp ---
+*.log
+*.tmp
+*.bak
+*.swp
+
+# --- Project outputs ---
+Results/
+outputs/
+runs/
+wandb/
+
+# --- ML / model artifacts (usually large, regenerate/download) ---
+*.ckpt
+*.pth
+*.pt
+*.safetensors
+*.onnx
+*.engine
+*.trt
+

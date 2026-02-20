@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "ds3d_sd15",
+      "displayName": "Stable Diffusion v1.5 (DS3D dep)",
+      "tag": "SD 1.5",
+      "description": "DS3D 依赖：Stable Diffusion v1.5（HuggingFace 离线下载示例）。",
+      "fileSizeBytes": 0,
+      "vramRequirement": ">= 8GB",
+      "estTimeText": "—",
+      "downloadType": "huggingface",
+      "hfRepoId": "runwayml/stable-diffusion-v1-5",
+      "hfRevision": "main",
+      "hfAllowPatterns": [
+        "model_index.json",
+        "scheduler/**",
+        "tokenizer/**",
+        "text_encoder/*.json",
+        "text_encoder/*fp16*",
+        "unet/*.json",
+        "unet/*fp16*",
+        "vae/*.json",
+        "vae/*fp16*"
+      ],
+      "hfIgnorePatterns": [
+        "**/*non_ema*"
+      ]
+    },
+    {
+      "id": "ds3d_zero123",
+      "displayName": "Stable Zero123 (DS3D dep)",
+      "tag": "Zero123",
+      "description": "DS3D 依赖：Stable Zero123（HuggingFace 离线下载示例）。",
+      "fileSizeBytes": 0,
+      "vramRequirement": ">= 8GB",
+      "estTimeText": "—",
+      "downloadType": "huggingface",
+      "hfRepoId": "ashawkey/stable-zero123-diffusers",
+      "hfRevision": "main",
+      "hfAllowPatterns": [
+        "model_index.json",
+        "scheduler/**",
+        "unet/**",
+        "vae/**",
+        "image_encoder/**",
+        "feature_extractor/**"
+      ]
+    },
+    {
+      "id": "ds3d_blip",
+      "displayName": "BLIP Captioning Large (DS3D dep)",
+      "tag": "BLIP",
+      "description": "DS3D 依赖：BLIP 图像字幕模型（HuggingFace 离线下载示例）。",
+      "fileSizeBytes": 0,
+      "vramRequirement": "—",
+      "estTimeText": "—",
+      "downloadType": "huggingface",
+      "hfRepoId": "Salesforce/blip-image-captioning-large",
+      "hfRevision": "main",
+      "hfAllowPatterns": [
+        "*.json",
+        "*.txt",
+        "*.model",
+        "*.bin",
+        "*.safetensors",
+        "tokenizer/**",
+        "vocab/**"
+      ]
+    }
+  ]
+}
+

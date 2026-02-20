@@ -1,0 +1,63 @@
+# 媒体和3D模型文件
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.ico
+*.mp4
+*.avi
+*.mov
+*.obj
+*.fbx
+*.glb
+*.gltf
+*.ply
+*.stl
+*.blend
+
+# 模型权重和检查点
+*.pth
+*.ckpt
+*.safetensors
+*.pt
+*.bin
+*.h5
+
+# 缓存和编译文件
+**/__pycache__/
+*.pyc
+*.pyo
+**/.pytest_cache/
+**/.mypy_cache/
+
+# 依赖和虚拟环境
+**/node_modules/
+**/venv/
+**/env/
+**/.venv/
+
+# 构建产物
+**/build/
+**/dist/
+**/*.egg-info/
+
+# 日志和临时文件
+*.log
+**/logs/
+**/tmp/
+**/temp/
+
+# 生成的输出
+**/outputs/
+**/results/
+**/renders/
+**/exports/
+
+# 第三方库源码
+**/extern/
+**/third_party/
+
+# IDE配置
+**/.vscode/
+**/.idea/
