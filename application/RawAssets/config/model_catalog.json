@@ -1,14 +1,21 @@
 {
   "version": 1,
+  "algorithms": [
+    {
+      "id": "ds3d",
+      "displayName": "DS3D",
+      "description": "DS3D（Single-Image to 3D）是一条从单张图片自动生成可编辑 3D 资产的流水线。核心流程包括预处理、生成、重建和优化。输入为1张清晰主体图，输出为3D网格/材质。依赖包括 Stable Diffusion v1.5、Zero123、BLIP 和 Depth Anything V2。"
+    }
+  ],
   "models": [
     {
       "id": "ds3d_sd15",
       "displayName": "Stable Diffusion v1.5 (DS3D dep)",
       "tag": "SD 1.5",
-      "description": "DS3D 依赖：Stable Diffusion v1.5（HuggingFace 离线下载示例）。",
-      "fileSizeBytes": 0,
+      "description": "Stable Diffusion v1.5 是一个强大的文本到图像生成模型。在 DS3D 流程中，它为 3D 生成提供图像先验和一致性约束，确保生成的多视角图像保持高质量和连贯性。本条目下载 FP16 精度版本以节省显存。",
+      "fileSizeBytes": 4200000000,
       "vramRequirement": ">= 8GB",
-      "estTimeText": "—",
+      "estTimeText": "~12 min",
       "downloadType": "huggingface",
       "hfRepoId": "runwayml/stable-diffusion-v1-5",
       "hfRevision": "main",
@@ -31,10 +38,10 @@
       "id": "ds3d_zero123",
       "displayName": "Stable Zero123 (DS3D dep)",
       "tag": "Zero123",
-      "description": "DS3D 依赖：Stable Zero123（HuggingFace 离线下载示例）。",
-      "fileSizeBytes": 0,
+      "description": "Stable Zero123 是一个专门针对单图像到多视角生成优化的扩散模型。它能够在给定单张输入图像的情况下，生成不同视角的一致性图像，是 DS3D 3D 重建流程的核心依赖。VSD 模式复用此模型作为 teacher 和 phi（phi 通过 LoRA 在线训练）。",
+      "fileSizeBytes": 5500000000,
       "vramRequirement": ">= 8GB",
-      "estTimeText": "—",
+      "estTimeText": "~15 min",
       "downloadType": "huggingface",
       "hfRepoId": "ashawkey/stable-zero123-diffusers",
       "hfRevision": "main",
@@ -45,16 +52,17 @@
         "vae/**",
         "image_encoder/**",
         "feature_extractor/**"
-      ]
+      ],
+      "hfIgnorePatterns": []
     },
     {
       "id": "ds3d_blip",
       "displayName": "BLIP Captioning Large (DS3D dep)",
       "tag": "BLIP",
-      "description": "DS3D 依赖：BLIP 图像字幕模型（HuggingFace 离线下载示例）。",
-      "fileSizeBytes": 0,
-      "vramRequirement": "—",
-      "estTimeText": "—",
+      "description": "BLIP（Bootstrapping Language-Image Pre-training）是一个先进的视觉-语言模型。在 DS3D 中，它用于自动为输入图像生成描述性文本提示，帮助引导 3D 生成过程，提升生成质量。",
+      "fileSizeBytes": 1800000000,
+      "vramRequirement": ">= 4GB",
+      "estTimeText": "~5 min",
       "downloadType": "huggingface",
       "hfRepoId": "Salesforce/blip-image-captioning-large",
       "hfRevision": "main",
@@ -67,7 +75,24 @@
         "tokenizer/**",
         "vocab/**"
       ]
+    },
+    {
+      "id": "ds3d_depth_anything_v2",
+      "displayName": "Depth Anything V2 Small (DS3D dep)",
+      "tag": "Depth V2",
+      "description": "Depth Anything V2 是一个高性能的深度估计模型。在 DS3D 预处理流程中，它用于从单张图像估计深度信息，为后续的 3D 重建提供几何先验，帮助生成更准确的 3D 结构。Small 版本在速度和精度间取得良好平衡。",
+      "fileSizeBytes": 350000000,
+      "vramRequirement": ">= 4GB",
+      "estTimeText": "~2 min",
+      "downloadType": "huggingface",
+      "hfRepoId": "depth-anything/Depth-Anything-V2-Small-hf",
+      "hfRevision": "main",
+      "hfAllowPatterns": [
+        "config.json",
+        "preprocessor_config.json",
+        "pytorch_model.bin",
+        "model.safetensors"
+      ]
     }
   ]
 }
-

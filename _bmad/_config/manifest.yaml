@@ -1,0 +1,43 @@
+installation:
+  version: 6.2.0
+  installDate: 2026-03-13T15:20:56.572Z
+  lastUpdated: 2026-03-22T02:43:57.819Z
+modules:
+  - name: core
+    version: 6.2.0
+    installDate: 2026-03-13T15:20:54.700Z
+    lastUpdated: 2026-03-22T02:43:46.563Z
+    source: built-in
+    npmPackage: null
+    repoUrl: null
+  - name: bmm
+    version: 6.2.0
+    installDate: 2026-03-13T15:20:48.322Z
+    lastUpdated: 2026-03-22T02:43:46.563Z
+    source: built-in
+    npmPackage: null
+    repoUrl: null
+  - name: cis
+    version: 0.1.9
+    installDate: 2026-03-13T15:20:51.850Z
+    lastUpdated: 2026-03-22T02:43:48.887Z
+    source: external
+    npmPackage: bmad-creative-intelligence-suite
+    repoUrl: https://github.com/bmad-code-org/bmad-module-creative-intelligence-suite
+  - name: bmb
+    version: 1.1.0
+    installDate: 2026-03-22T02:43:33.012Z
+    lastUpdated: 2026-03-22T02:43:52.080Z
+    source: external
+    npmPackage: bmad-builder
+    repoUrl: https://github.com/bmad-code-org/bmad-builder
+  - name: tea
+    version: 1.7.1
+    installDate: 2026-03-22T02:43:37.125Z
+    lastUpdated: 2026-03-22T02:43:57.819Z
+    source: external
+    npmPackage: bmad-method-test-architecture-enterprise
+    repoUrl: https://github.com/bmad-code-org/bmad-method-test-architecture-enterprise
+ides:
+  - claude-code
+  - cursor

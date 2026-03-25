@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700" width="900" height="700">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2c3e50"/>
+    </marker>
+    <marker id="arrowDash" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="none" stroke="#7f8c8d" stroke-width="1"/>
+    </marker>
+  </defs>
+
+  <rect width="900" height="700" fill="#ffffff"/>
+  <text x="450" y="30" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#2c3e50">Figure 11: Preprocess Reuse + DS3D Execution (runJob)</text>
+
+  <rect x="40" y="55" width="820" height="625" rx="0" fill="none" stroke="#2c3e50" stroke-width="2"/>
+
+  <!-- Stage 0 -->
+  <rect x="60" y="95" width="780" height="70" rx="0" fill="#ecf0f1" stroke="#3498db" stroke-width="2"/>
+  <rect x="60" y="95" width="780" height="26" rx="0" fill="#3498db"/>
+  <text x="450" y="114" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#ffffff">resolveModelPaths(req.modelRoot) � model_paths + hfCacheDir</text>
+  <text x="80" y="140" font-family="Courier New, monospace" font-size="9.2" fill="#34495e">runJob(req): modelRoot + HF cache � dependency directories</text>
+
+  <!-- Stage 1: preprocess reuse -->
+  <rect x="60" y="180" width="780" height="170" rx="0" fill="#f8f9fa" stroke="#e67e22" stroke-width="2"/>
+  <rect x="60" y="180" width="780" height="26" rx="0" fill="#e67e22"/>
+  <text x="450" y="199" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#ffffff">Preprocess Directory Reuse Decision</text>
+  <text x="90" y="235" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">preprocess_dir = req.preprocessDir or req.outputDir/'preprocess'</text>
+  <text x="90" y="260" font-family="Courier New, monospace" font-size="9.2" fill="#34495e">
+    Existing outputs checked:
+  </text>
+  <text x="120" y="282" font-family="Courier New, monospace" font-size="9" fill="#7f8c8d">image_rgba.png / image_rgba_padded.png</text>
+  <text x="120" y="302" font-family="Courier New, monospace" font-size="9" fill="#7f8c8d">depth.png (optional), prompt.txt (optional)</text>
+  <text x="120" y="322" font-family="Courier New, monospace" font-size="9" fill="#7f8c8d">padding_meta.json (optional)</text>
+
+  <line x1="310" y1="365" x2="450" y2="365" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowDash)"/>
+  <text x="380" y="360" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">pp exists � reuse</text>
+
+  <line x1="590" y1="365" x2="450" y2="365" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowDash)"/>
+  <text x="520" y="360" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">pp missing � runPreprocess()</text>
+
+  <!-- Stage 2 -->
+  <rect x="60" y="370" width="380" height="120" rx="0" fill="#fff" stroke="#27ae60" stroke-width="2"/>
+  <rect x="60" y="370" width="380" height="26" rx="0" fill="#27ae60"/>
+  <text x="250" y="390" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#ffffff">If preprocessOnly=True</text>
+  <text x="85" y="420" font-family="Courier New, monospace" font-size="9.2" fill="#34495e">return JobResult(preprocess=pp)</text>
+  <text x="85" y="445" font-family="Arial, sans-serif" font-size="9.2" fill="#7f8c8d">skip DS3D training/export</text>
+
+  <!-- Stage 3 -->
+  <rect x="470" y="370" width="370" height="120" rx="0" fill="#fff" stroke="#9b59b6" stroke-width="2"/>
+  <rect x="470" y="370" width="370" height="26" rx="0" fill="#9b59b6"/>
+  <text x="655" y="390" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#ffffff">Else: run_ds3d stage</text>
+  <text x="490" y="420" font-family="Courier New, monospace" font-size="9.2" fill="#34495e">preview_server.start()</text>
+  <text x="490" y="445" font-family="Courier New, monospace" font-size="9.2" fill="#7f8c8d">build overrides + callbacks</text>
+
+  <!-- Stage 4: overrides + build cfg -->
+  <rect x="60" y="510" width="780" height="160" rx="0" fill="#ecf0f1" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="80" y="540" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#2c3e50">Overrides + Lightning Callback Adapters</text>
+
+  <text x="90" y="565" font-family="Courier New, monospace" font-size="9.2" fill="#34495e">overrides = req.overrides + resolveGuidanceModelOverrides()</text>
+  <text x="90" y="585" font-family="Courier New, monospace" font-size="9.2" fill="#7f8c8d">+ image_path(pp.imageRgbaPath), exp_root_dir(req.outputDir), tag(req.jobId)</text>
+  <text x="90" y="605" font-family="Courier New, monospace" font-size="9.2" fill="#7f8c8d">if pp.prompt: overrides += prompt=...</text>
+  <text x="90" y="625" font-family="Courier New, monospace" font-size="9.2" fill="#7f8c8d">if mode=='export': add system.exporter_* overrides (remesh/texture/export_save_name)</text>
+
+  <rect x="470" y="545" width="350" height="120" rx="0" fill="#fff" stroke="#bdc3c7" stroke-width="1.2"/>
+  <text x="645" y="570" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">DS3DAlgorithm facade</text>
+  <text x="645" y="592" text-anchor="middle" font-family="Courier New, monospace" font-size="9.1" fill="#34495e">algo.build_cfg(configPath, overrides)</text>
+  <text x="645" y="614" text-anchor="middle" font-family="Courier New, monospace" font-size="9.1" fill="#34495e">algo.run_from_cfg(... extra_callbacks=[JsonlTrainProgressCallback, PreviewRenderCallback])</text>
+  <text x="645" y="635" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">artifact(trial_dir) + preview_server.stop()</text>
+
+  <!-- Arrows -->
+  <line x1="450" y1="165" x2="450" y2="180" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowDash)"/>
+  <line x1="310" y1="350" x2="310" y2="370" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowDash)"/>
+  <line x1="600" y1="350" x2="600" y2="370" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowDash)"/>
+  <line x1="450" y1="490" x2="450" y2="510" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+
+</svg>
+

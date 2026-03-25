@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 680" width="900" height="680">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2c3e50"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#3498db"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="900" height="680" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="450" y="35" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#2c3e50">Figure 1: System Architecture of 3DDesigner</text>
+
+  <!-- Main Framework Box -->
+  <rect x="40" y="55" width="820" height="580" rx="0" fill="none" stroke="#2c3e50" stroke-width="2"/>
+
+  <!-- User Interface Layer -->
+  <rect x="60" y="75" width="780" height="80" rx="0" fill="#ecf0f1" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="80" y="100" font-family="Times New Roman, serif" font-size="14" font-weight="bold" fill="#2c3e50">User Interface Layer</text>
+  <text x="450" y="130" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#34495e">PyQt6 Desktop Application</text>
+
+  <!-- Divider -->
+  <line x1="60" y1="175" x2="840" y2="175" stroke="#bdc3c7" stroke-width="1" stroke-dasharray="5,3"/>
+
+  <!-- Application Modules -->
+  <text x="80" y="200" font-family="Times New Roman, serif" font-size="14" font-weight="bold" fill="#2c3e50">Application Modules</text>
+
+  <!-- Model Hub -->
+  <rect x="80" y="215" width="350" height="150" rx="0" fill="#fff" stroke="#3498db" stroke-width="2"/>
+  <rect x="80" y="215" width="350" height="30" rx="0" fill="#3498db"/>
+  <text x="255" y="236" text-anchor="middle" font-family="Times New Roman, serif" font-size="13" font-weight="bold" fill="#fff">Model Hub Module</text>
+
+  <rect x="95" y="260" width="150" height="40" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="170" y="285" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#2c3e50">ModelHubController</text>
+
+  <rect x="265" y="260" width="150" height="40" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="340" y="285" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#2c3e50">ModelHubWindow</text>
+
+  <rect x="95" y="310" width="150" height="40" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="170" y="335" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#2c3e50">HFDownloader</text>
+
+  <rect x="265" y="310" width="150" height="40" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="340" y="335" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#2c3e50">ModelCatalog</text>
+
+  <!-- Designer -->
+  <rect x="470" y="215" width="350" height="150" rx="0" fill="#fff" stroke="#e74c3c" stroke-width="2"/>
+  <rect x="470" y="215" width="350" height="30" rx="0" fill="#e74c3c"/>
+  <text x="645" y="236" text-anchor="middle" font-family="Times New Roman, serif" font-size="13" font-weight="bold" fill="#fff">Designer Module</text>
+
+  <rect x="485" y="260" width="150" height="40" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="560" y="285" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#2c3e50">DesignController</text>
+
+  <rect x="655" y="260" width="150" height="40" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="730" y="285" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#2c3e50">DesignWindow</text>
+
+  <rect x="485" y="310" width="150" height="40" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="560" y="335" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#2c3e50">PreviewWidget</text>
+
+  <rect x="655" y="310" width="150" height="40" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="730" y="335" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#2c3e50">HistoryStorage</text>
+
+  <!-- Divider -->
+  <line x1="60" y1="385" x2="840" y2="385" stroke="#bdc3c7" stroke-width="1" stroke-dasharray="5,3"/>
+
+  <!-- DS3D Algorithm Layer -->
+  <text x="80" y="410" font-family="Times New Roman, serif" font-size="14" font-weight="bold" fill="#2c3e50">DS3D Algorithm Layer (ThreeStudio Framework)</text>
+
+  <rect x="80" y="425" width="740" height="90" rx="0" fill="#fff" stroke="#9b59b6" stroke-width="2"/>
+
+  <rect x="100" y="445" width="130" height="50" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="165" y="467" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2c3e50">Preprocessing</text>
+  <text x="165" y="483" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">BG / Depth / BLIP</text>
+
+  <rect x="250" y="445" width="130" height="50" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="315" y="467" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2c3e50">Geometry</text>
+  <text x="315" y="483" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">TetSDF Grid</text>
+
+  <rect x="400" y="445" width="130" height="50" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="465" y="467" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2c3e50">Guidance</text>
+  <text x="465" y="483" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">SDS / VSD / Zero123</text>
+
+  <rect x="550" y="445" width="130" height="50" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="615" y="467" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2c3e50">Rendering</text>
+  <text x="615" y="483" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">Nvdiffrast</text>
+
+  <rect x="700" y="445" width="100" height="50" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="750" y="467" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2c3e50">Export</text>
+  <text x="750" y="483" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">OBJ/MTL</text>
+
+  <!-- Arrows between components -->
+  <line x1="230" y1="470" x2="250" y2="470" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="380" y1="470" x2="400" y2="470" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="530" y1="470" x2="550" y2="470" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="680" y1="470" x2="700" y2="470" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Divider -->
+  <line x1="60" y1="535" x2="840" y2="535" stroke="#bdc3c7" stroke-width="1" stroke-dasharray="5,3"/>
+
+  <!-- External Dependencies -->
+  <text x="80" y="560" font-family="Times New Roman, serif" font-size="14" font-weight="bold" fill="#2c3e50">External Dependencies</text>
+
+  <rect x="80" y="575" width="180" height="45" rx="0" fill="#fff" stroke="#27ae60" stroke-width="1.5"/>
+  <text x="170" y="595" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#27ae60">HuggingFace Hub</text>
+  <text x="170" y="610" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">Model Repository</text>
+
+  <rect x="280" y="575" width="180" height="45" rx="0" fill="#fff" stroke="#27ae60" stroke-width="1.5"/>
+  <text x="370" y="595" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#27ae60">PyTorch Lightning</text>
+  <text x="370" y="610" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">Training Framework</text>
+
+  <rect x="480" y="575" width="180" height="45" rx="0" fill="#fff" stroke="#27ae60" stroke-width="1.5"/>
+  <text x="570" y="595" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#27ae60">Diffusers</text>
+  <text x="570" y="610" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">Diffusion Models</text>
+
+  <rect x="680" y="575" width="140" height="45" rx="0" fill="#fff" stroke="#27ae60" stroke-width="1.5"/>
+  <text x="750" y="595" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#27ae60">CUDA</text>
+  <text x="750" y="610" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">GPU Acceleration</text>
+</svg>

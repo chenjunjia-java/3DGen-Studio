@@ -12,9 +12,10 @@ class ModelPaths:
     stableDiffusionV15: Path
     stableZero123: Path
     blipLarge: Path
+    depthAnythingV2Small: Path
 
 
-DependencyKey = Literal["sd15", "zero123", "blip"]
+DependencyKey = Literal["sd15", "zero123", "blip", "depth_anything_v2"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,6 +49,7 @@ def resolveModelPaths(model_root: Path, *, hf_cache_dir: Path | None = None) -> 
         stableDiffusionV15=(model_root / "stable-diffusion-v1-5"),
         stableZero123=(model_root / "stable-zero123"),
         blipLarge=(model_root / "blip-image-captioning-large"),
+        depthAnythingV2Small=(model_root / "depth-anything-v2-small-hf"),
     )
 
 
@@ -61,6 +63,8 @@ def _hfRepoIdForKey(key: DependencyKey) -> str:
         return "ashawkey/stable-zero123-diffusers"
     if key == "blip":
         return "Salesforce/blip-image-captioning-large"
+    if key == "depth_anything_v2":
+        return "depth-anything/Depth-Anything-V2-Small-hf"
     raise ValueError(f"Unknown dependency key: {key}")
 
 
@@ -119,6 +123,14 @@ def _checkFilesUnder(base_dir: Path, key: DependencyKey) -> list[str]:
         for rel in ["config.json", "preprocessor_config.json"]:
             if not (base_dir / rel).exists():
                 missing.append(rel)
+    elif key == "depth_anything_v2":
+        required_any = ["pytorch_model.bin", "model.safetensors"]
+        if not any((base_dir / f).exists() for f in required_any):
+            missing.append("|".join(required_any))
+        # Image processor + model config are required for transformers loading.
+        for rel in ["config.json", "preprocessor_config.json"]:
+            if not (base_dir / rel).exists():
+                missing.append(rel)
     return missing
 
 
@@ -131,6 +143,8 @@ def getDependencyPath(model_root: Path, key: DependencyKey) -> Path:
         return mp.stableZero123
     if key == "blip":
         return mp.blipLarge
+    if key == "depth_anything_v2":
+        return mp.depthAnythingV2Small
     raise ValueError(f"Unknown dependency key: {key}")
 
 

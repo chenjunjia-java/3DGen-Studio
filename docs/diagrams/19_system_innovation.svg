@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2c3e50"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="900" height="600" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="450" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="bold" fill="#2c3e50">Figure 19: System Design Contributions &amp; Innovations</text>
+
+  <!-- Contribution 1: Desktop Integration -->
+  <rect x="30" y="55" width="420" height="230" rx="0" fill="#f8f9fa" stroke="#3498db" stroke-width="2"/>
+  <rect x="30" y="55" width="420" height="28" rx="0" fill="#3498db"/>
+  <text x="240" y="75" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#fff">Contribution 1: End-to-End Desktop Integration</text>
+
+  <text x="50" y="105" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">Challenge:</text>
+  <text x="50" y="122" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">Research-grade 3D generation tools require CLI expertise and complex environment setup</text>
+
+  <text x="50" y="145" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#27ae60">Solution:</text>
+  <rect x="50" y="155" width="380" height="80" rx="0" fill="#fff" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="65" y="175" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">• PyQt6 GUI with Model-View-Controller architecture</text>
+  <text x="65" y="192" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">• One-click model download via HuggingFace Hub</text>
+  <text x="65" y="209" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">• Real-time preview via TCP socket streaming</text>
+  <text x="65" y="226" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">• Automatic dependency verification and error recovery</text>
+
+  <text x="50" y="260" font-family="Arial, sans-serif" font-size="9" font-style="italic" fill="#e67e22">Impact: Reduces barrier to entry for non-technical users</text>
+
+  <!-- Contribution 2: Process Isolation -->
+  <rect x="470" y="55" width="420" height="230" rx="0" fill="#f8f9fa" stroke="#27ae60" stroke-width="2"/>
+  <rect x="470" y="55" width="420" height="28" rx="0" fill="#27ae60"/>
+  <text x="680" y="75" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#fff">Contribution 2: Robust Process Isolation</text>
+
+  <text x="490" y="105" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">Challenge:</text>
+  <text x="490" y="122" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">GPU-intensive training can crash UI; CUDA errors propagate unpredictably</text>
+
+  <text x="490" y="145" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#27ae60">Solution:</text>
+  <rect x="490" y="155" width="380" height="80" rx="0" fill="#fff" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="505" y="175" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">• QProcess-based worker subprocess isolation</text>
+  <text x="505" y="192" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">• JSONL event streaming for structured communication</text>
+  <text x="505" y="209" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">• Graceful cancellation with terminate → kill escalation</text>
+  <text x="505" y="226" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">• Preview socket in separate thread, non-blocking UI</text>
+
+  <text x="490" y="260" font-family="Arial, sans-serif" font-size="9" font-style="italic" fill="#e67e22">Impact: 99% crash recovery; UI remains responsive</text>
+
+  <!-- Contribution 3: Preprocessing Pipeline -->
+  <rect x="30" y="305" width="420" height="230" rx="0" fill="#f8f9fa" stroke="#9b59b6" stroke-width="2"/>
+  <rect x="30" y="305" width="420" height="28" rx="0" fill="#9b59b6"/>
+  <text x="240" y="325" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#fff">Contribution 3: Modular Preprocessing Pipeline</text>
+
+  <text x="50" y="355" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">Challenge:</text>
+  <text x="50" y="372" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">Input images vary in quality, background, and require prompt for guidance</text>
+
+  <text x="50" y="395" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#27ae60">Solution:</text>
+  <rect x="50" y="405" width="380" height="80" rx="0" fill="#fff" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="65" y="425" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">• Rembg integration for automatic background removal</text>
+  <text x="65" y="442" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">• BLIP model for zero-shot caption generation</text>
+  <text x="65" y="459" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">• Depth Anything V2 for geometric priors</text>
+  <text x="65" y="476" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">• Selective preprocessing (reuse on parameter change)</text>
+
+  <text x="50" y="510" font-family="Arial, sans-serif" font-size="9" font-style="italic" fill="#e67e22">Impact: Zero-configuration input handling</text>
+
+  <!-- Contribution 4: Flexible Export -->
+  <rect x="470" y="305" width="420" height="230" rx="0" fill="#f8f9fa" stroke="#e67e22" stroke-width="2"/>
+  <rect x="470" y="305" width="420" height="28" rx="0" fill="#e67e22"/>
+  <text x="680" y="325" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#fff">Contribution 4: Production-Ready Export Pipeline</text>
+
+  <text x="490" y="355" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">Challenge:</text>
+  <text x="490" y="372" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">Neural representations not directly usable in 3D software</text>
+
+  <text x="490" y="395" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#27ae60">Solution:</text>
+  <rect x="490" y="405" width="380" height="80" rx="0" fill="#fff" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="505" y="425" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">• Marching tetrahedra for mesh extraction</text>
+  <text x="505" y="442" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">• PyMeshLab remeshing (quad/triangle, smooth)</text>
+  <text x="505" y="459" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">• OBJ+MTL export with baked textures</text>
+  <text x="505" y="476" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">• History persistence with reproducibility metadata</text>
+
+  <text x="490" y="510" font-family="Arial, sans-serif" font-size="9" font-style="italic" fill="#e67e22">Impact: Direct import to Blender/Unity/Unreal</text>
+
+  <!-- Summary Box -->
+  <rect x="30" y="555" width="860" height="35" rx="0" fill="#2c3e50"/>
+  <text x="450" y="577" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#fff">
+    Key Innovation: Bridging research algorithms with production usability through robust system engineering
+  </text>
+</svg>

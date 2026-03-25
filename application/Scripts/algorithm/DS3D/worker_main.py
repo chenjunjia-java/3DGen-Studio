@@ -2,8 +2,22 @@ from __future__ import annotations
 
 import argparse
 import sys
+import traceback
 from pathlib import Path
 from uuid import uuid4
+
+from ds3d_api.debug_utils import create_debug_print
+
+_debug_print = create_debug_print("worker")
+
+
+def _emit_error_json(job_id: str, message: str, details: str | None = None) -> None:
+    """Emit error as JSONL to stdout for parent process to capture."""
+    import json
+    payload = {"type": "error", "jobId": job_id, "message": message}
+    if details:
+        payload["details"] = details
+    print(json.dumps(payload, ensure_ascii=False), file=sys.stdout, flush=True)
 
 
 def _inject_hf_env(model_root: Path) -> None:
@@ -49,25 +63,85 @@ def main() -> int:
         default="1",
         help="Enable background removal in preprocess (1/0). Default: 1",
     )
+    parser.add_argument(
+        "--preprocess-dir",
+        default=None,
+        help="Existing preprocess directory to reuse (skip preprocessing if files exist)",
+    )
     parser.add_argument("--override", action="append", default=[], help="OmegaConf override (repeatable)")
+
+    # Export configuration arguments
+    parser.add_argument("--export-remesh-type", default="none", choices=["none", "triangle", "quad"],
+                        help="Remesh type for export (none/triangle/quad)")
+    parser.add_argument("--export-vertex-count", type=int, default=-1,
+                        help="Target vertex count for remeshing (-1 = keep original)")
+    parser.add_argument("--export-smooth-iter", type=int, default=2,
+                        help="Number of smoothing iterations")
+    parser.add_argument("--export-crease-angle", type=float, default=-1.0,
+                        help="Crease angle for feature preservation (-1 = auto)")
+    parser.add_argument("--export-align-to-boundaries", action="store_true",
+                        help="Align to boundaries for quad remesh")
+    parser.add_argument("--export-texture-size", type=int, default=1024,
+                        help="Texture size for export")
+    parser.add_argument("--export-save-name", default="model",
+                        help="Base name for exported files")
+    parser.add_argument("--resume-checkpoint", default=None,
+                        help="Checkpoint path to resume from for export mode")
     args = parser.parse_args()
 
     job_id = args.job_id.strip() or uuid4().hex
+    _debug_print(f"Worker启动: job_id={job_id}")
+    _debug_print(f"参数: image={args.image}, config={args.config}, model_root={args.model_root}")
+    _debug_print(f"参数: output={args.output}, gpu={args.gpu}, mode={args.mode}")
+    _debug_print(f"参数: preprocess_only={args.preprocess_only}, bg_remove={args.bg_remove}")
+    _debug_print(f"参数: pp_depth={args.pp_depth}, pp_blip={args.pp_blip}")
+    _debug_print(f"参数: preprocess_dir={args.preprocess_dir}")
+    _debug_print(f"参数: overrides={args.override}")
+    _debug_print(f"参数: export_remesh_type={args.export_remesh_type}, export_vertex_count={args.export_vertex_count}")
+    _debug_print(f"参数: export_smooth_iter={args.export_smooth_iter}, export_crease_angle={args.export_crease_angle}")
+    _debug_print(f"参数: resume_checkpoint={args.resume_checkpoint}")
+
     image_path = Path(args.image)
     config_path = Path(args.config)
     model_root = Path(args.model_root)
     output_dir = Path(args.output)
-    output_dir.mkdir(parents=True, exist_ok=True)
+    resume_checkpoint = Path(args.resume_checkpoint) if args.resume_checkpoint else None
 
-    _inject_hf_env(model_root)
+    # 验证输入文件
+    if not image_path.exists():
+        _debug_print(f"错误: 输入图像不存在: {image_path}")
+        _emit_error_json(job_id, "输入图像不存在", str(image_path))
+        return 2
+
+    if not config_path.exists():
+        _debug_print(f"错误: 配置文件不存在: {config_path}")
+        _emit_error_json(job_id, "配置文件不存在", str(config_path))
+        return 2
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    _debug_print(f"输出目录已创建: {output_dir}")
+
+    try:
+        _inject_hf_env(model_root)
+        _debug_print("HuggingFace环境配置完成")
+    except Exception as e:
+        _debug_print(f"HuggingFace环境配置失败: {e}")
 
     # Make DS3D directory importable
     ds3d_root = Path(__file__).resolve().parent
     if str(ds3d_root) not in sys.path:
         sys.path.insert(0, str(ds3d_root))
+    _debug_print(f"DS3D根目录: {ds3d_root}")
 
-    from ds3d_api.runner import JobRequest, runJob  # noqa: E402
+    try:
+        from ds3d_api.runner import JobRequest, runJob  # noqa: E402
+        _debug_print("ds3d_api模块导入成功")
+    except Exception as e:
+        _debug_print(f"ds3d_api模块导入失败: {e}\n{traceback.format_exc()}")
+        _emit_error_json(job_id, "模块导入失败", str(e))
+        return 2
 
+    preprocess_dir = Path(args.preprocess_dir) if args.preprocess_dir else None
     req = JobRequest(
         jobId=job_id,
         imagePath=image_path,
@@ -82,16 +156,59 @@ def main() -> int:
         enableDepth=(str(args.pp_depth).strip() not in {"0", "false", "False", "no", "NO"}),
         enableNormal=(str(args.pp_normal).strip() not in {"0", "false", "False", "no", "NO"}),
         enableBlip=(str(args.pp_blip).strip() not in {"0", "false", "False", "no", "NO"}),
+        preprocessDir=preprocess_dir,
+        # Export configuration
+        exportRemeshType=str(args.export_remesh_type),
+        exportVertexCount=int(args.export_vertex_count),
+        exportSmoothIter=int(args.export_smooth_iter),
+        exportCreaseAngle=float(args.export_crease_angle),
+        exportAlignToBoundaries=bool(args.export_align_to_boundaries),
+        exportFormat="obj-mtl",
+        exportTextureSize=int(args.export_texture_size),
+        exportSaveName=str(args.export_save_name),
+        resumeCheckpoint=resume_checkpoint,
     )
+    _debug_print(f"JobRequest创建完成: {req}")
 
     try:
+        _debug_print("开始执行任务...")
         runJob(req)
+        _debug_print("任务执行完成")
         return 0
-    except Exception:
-        # Errors should have been emitted as JSONL via EventEmitter already.
+    except FileNotFoundError as e:
+        _debug_print(f"文件未找到错误: {e}\n{traceback.format_exc()}")
+        _emit_error_json(job_id, "所需文件未找到", str(e))
+        return 2
+    except ImportError as e:
+        _debug_print(f"导入错误: {e}\n{traceback.format_exc()}")
+        _emit_error_json(job_id, "Python模块导入失败", str(e))
+        return 2
+    except RuntimeError as e:
+        _debug_print(f"运行时错误: {e}\n{traceback.format_exc()}")
+        # 检查是否是CUDA错误
+        if "CUDA" in str(e):
+            _emit_error_json(job_id, "CUDA错误", f"{e}\n请检查GPU驱动和CUDA安装")
+        else:
+            _emit_error_json(job_id, "运行时错误", str(e))
+        return 2
+    except MemoryError as e:
+        _debug_print(f"内存错误: {e}\n{traceback.format_exc()}")
+        _emit_error_json(job_id, "内存不足", "系统内存或GPU显存不足，请关闭其他程序后重试")
+        return 2
+    except Exception as e:
+        _debug_print(f"未知错误: {e}\n{traceback.format_exc()}")
+        _emit_error_json(job_id, "任务执行失败", f"{type(e).__name__}: {e}")
         return 2
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        exit_code = main()
+        _debug_print(f"Worker退出: exit_code={exit_code}")
+        raise SystemExit(exit_code)
+    except SystemExit:
+        raise
+    except Exception as e:
+        _debug_print(f"Worker崩溃: {e}\n{traceback.format_exc()}")
+        raise SystemExit(2)
 

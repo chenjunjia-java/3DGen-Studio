@@ -29,6 +29,13 @@ class MeshExporter(Exporter):
         xatlas_pack_options: dict = field(default_factory=dict)
         context_type: str = "gl"
 
+        # Remeshing options
+        remesh_type: str = "none"  # in ['none', 'triangle', 'quad']
+        remesh_vertex_count: int = -1  # -1 means keep original vertex count
+        remesh_smooth_iter: int = 2  # Number of smoothing iterations
+        remesh_crease_angle: float = -1.0  # Crease angle for feature preservation, -1 means auto
+        remesh_align_to_boundaries: bool = False  # Whether to align to boundaries (for quad remesh)
+
     cfg: Config
 
     def configure(
@@ -51,6 +58,22 @@ class MeshExporter(Exporter):
             raise ValueError(f"Unsupported mesh export format: {self.cfg.fmt}")
 
     def export_obj_with_mtl(self, mesh: Mesh) -> List[ExporterOutput]:
+        # Apply remeshing if configured
+        if self.cfg.remesh_type != "none":
+            threestudio.info(f"Applying {self.cfg.remesh_type} remeshing...")
+            if self.cfg.remesh_type == "quad":
+                mesh = mesh.quad_remesh(
+                    quad_vertex_count=self.cfg.remesh_vertex_count,
+                    quad_smooth_iter=self.cfg.remesh_smooth_iter,
+                    quad_crease_angle=self.cfg.remesh_crease_angle,
+                    quad_align_to_boundaries=self.cfg.remesh_align_to_boundaries,
+                )
+            elif self.cfg.remesh_type == "triangle":
+                mesh = mesh.triangle_remesh(
+                    triangle_vertex_count=self.cfg.remesh_vertex_count,
+                    triangle_remesh_steps=10,
+                )
+
         params = {
             "mesh": mesh,
             "save_mat": True,

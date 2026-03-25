@@ -45,6 +45,12 @@ class AppConfig:
     # - cacheDir/huggingface/<...>    (Hugging Face cache)
     cacheDir: Path
 
+    # New fields for settings epic:
+    # - outputDir: 3D model output directory (default: cacheDir/jobs)
+    # - trainingSaveDir: training parameters save directory (default: cacheDir/training)
+    outputDir: Path | None = None
+    trainingSaveDir: Path | None = None
+
     @property
     def modelsDir(self) -> Path:
         """Download target root for dependency repos (kept for backward-compat callers)."""
@@ -54,6 +60,20 @@ class AppConfig:
     def huggingfaceCacheDir(self) -> Path:
         """Hugging Face cache root (always under cacheDir/huggingface)."""
         return self.cacheDir / "huggingface"
+
+    @property
+    def effectiveOutputDir(self) -> Path:
+        """Get output directory, defaulting to cacheDir/jobs if not set."""
+        if self.outputDir:
+            return self.outputDir
+        return self.cacheDir / "jobs"
+
+    @property
+    def effectiveTrainingSaveDir(self) -> Path:
+        """Get training save directory, defaulting to cacheDir/training if not set."""
+        if self.trainingSaveDir:
+            return self.trainingSaveDir
+        return self.cacheDir / "training"
 
     @staticmethod
     def fromDict(data: dict[str, Any]) -> "AppConfig":
@@ -84,12 +104,32 @@ class AppConfig:
                 else:
                     cache_dir = getDefaultCacheDir()
 
-        return AppConfig(cacheDir=cache_dir.expanduser().resolve())
+        cache_dir = cache_dir.expanduser().resolve()
+
+        # Parse new optional fields
+        raw_output = data.get("outputDir", "") if isinstance(data, dict) else ""
+        raw_output = str(raw_output or "").strip()
+        output_dir = Path(raw_output).expanduser().resolve() if raw_output else None
+
+        raw_training = data.get("trainingSaveDir", "") if isinstance(data, dict) else ""
+        raw_training = str(raw_training or "").strip()
+        training_dir = Path(raw_training).expanduser().resolve() if raw_training else None
+
+        return AppConfig(
+            cacheDir=cache_dir,
+            outputDir=output_dir,
+            trainingSaveDir=training_dir,
+        )
 
     def toDict(self) -> dict[str, Any]:
-        return {
+        result: dict[str, Any] = {
             "cacheDir": self.cacheDir.as_posix(),
         }
+        if self.outputDir is not None:
+            result["outputDir"] = self.outputDir.as_posix()
+        if self.trainingSaveDir is not None:
+            result["trainingSaveDir"] = self.trainingSaveDir.as_posix()
+        return result
 
 
 class AppConfigStore:
@@ -129,6 +169,9 @@ class AppConfigStore:
 
         cfg.cacheDir.mkdir(parents=True, exist_ok=True)
         cfg.huggingfaceCacheDir.mkdir(parents=True, exist_ok=True)
+        # Ensure new directories exist
+        cfg.effectiveOutputDir.mkdir(parents=True, exist_ok=True)
+        cfg.effectiveTrainingSaveDir.mkdir(parents=True, exist_ok=True)
         return cfg
 
     def save(self, config: AppConfig) -> None:

@@ -28,6 +28,18 @@ class DS3DJobSpec:
     enableBlip: bool = True
     overrides: list[str] = None  # type: ignore[assignment]
 
+    # Export configuration (used when mode="export")
+    exportRemeshType: str = "none"  # none/triangle/quad
+    exportVertexCount: int = -1  # -1 means keep original
+    exportSmoothIter: int = 2
+    exportCreaseAngle: float = -1.0  # -1 means auto
+    exportAlignToBoundaries: bool = False
+    exportFormat: str = "obj-mtl"  # obj-mtl or obj
+    exportTextureSize: int = 1024
+    exportSaveName: str = "model"
+    # Resume from checkpoint for export mode
+    resumeCheckpoint: Optional[Path] = None
+
     def __post_init__(self) -> None:
         # dataclass with default list needs normalization
         object.__setattr__(self, "overrides", list(self.overrides or []))
@@ -123,6 +135,21 @@ class DS3DJobRunner(QObject):
             args.append("--preprocess-only")
         for ov in spec.overrides:
             args += ["--override", ov]
+
+        # Export configuration
+        if spec.mode == "export":
+            args += [
+                "--export-remesh-type", spec.exportRemeshType,
+                "--export-vertex-count", str(spec.exportVertexCount),
+                "--export-smooth-iter", str(spec.exportSmoothIter),
+                "--export-crease-angle", str(spec.exportCreaseAngle),
+                "--export-texture-size", str(spec.exportTextureSize),
+                "--export-save-name", spec.exportSaveName,
+            ]
+            if spec.exportAlignToBoundaries:
+                args.append("--export-align-to-boundaries")
+            if spec.resumeCheckpoint:
+                args += ["--resume-checkpoint", str(spec.resumeCheckpoint)]
 
         self._stdout_buf = ""
         self._current_job_id = spec.jobId

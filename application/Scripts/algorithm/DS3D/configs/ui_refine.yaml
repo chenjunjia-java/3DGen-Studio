@@ -4,7 +4,7 @@ negative_prompt: "worst quality, low quality, blurry, lack of texture detail"
 tag: "ui_refine"
 exp_root_dir: "./Results/DS3D_UI"
 image_path: ""
-max_step: 1200
+max_step: 200
 seed: 0
 
 data_type: "single-image-datamodule"
@@ -22,8 +22,8 @@ data:
     batch_size: 4
     height: 128
     width: 128
-    eval_height: 128
-    eval_width: 128
+    eval_height: 64
+    eval_width: 64
     eval_batch_size: 1
     elevation_range: [-45, 45]
     azimuth_range: [-180, 180]
@@ -51,14 +51,14 @@ system:
   geometry_type: "tetrahedra-sdf-grid"
   geometry:
     radius: 1.0
-    isosurface_resolution: 128
+    isosurface_resolution: 256
     isosurface_deformable_grid: true
     fix_geometry: false
     pos_encoding_config:
       otype: HashGrid
       n_levels: 16
       n_features_per_level: 2
-      log2_hashmap_size: 19
+      log2_hashmap_size: 17  # Reduced from 19 to save VRAM
       base_resolution: 16
       per_level_scale: 1.447269237440378
     mlp_network_config:
@@ -74,7 +74,7 @@ system:
 
   renderer_type: "nvdiff-rasterizer"
   renderer:
-    # Use CUDA context to avoid GL context issues on some Windows setups.
+    # Use CUDA context to avoid Visual C++ dependency on Windows.
     context_type: cuda
 
   prompt_processor_type: "stable-diffusion-prompt-processor"
@@ -88,18 +88,59 @@ system:
   guidance_type: "stable-diffusion-reference-guidance"
   guidance:
     pretrained_model_name_or_path: "runwayml/stable-diffusion-v1-5"
+    # ---- VSD 2D 引导（仅当 guidance_loss_type: "vsd" 时生效）----
+    # guidance_loss_type: "sds"（默认）或 "vsd"。
+    #   设为 "vsd" 时启用 teacher - phi VSD 路径；SDS 模式完全向后兼容。
+    guidance_loss_type: "sds"
+    # vsd_phi_model_name_or_path: phi 模型的本地路径或 HF repo id。
+    #   null = phi 与 teacher 共享 base；指定路径 = 加载独立 phi checkpoint。
+    #   建议通过 Model Hub 预下载 ds3d_vsd_phi 后填入本地缓存路径。
+    vsd_phi_model_name_or_path: null
+    # vsd_guidance_scale_phi: phi 分支的 CFG 强度（仅 guidance_loss_type == "vsd" 时生效）。
+    #   推荐 [0.5, 2.0]，值越大 phi 引导越强，对细节控制越紧。
+    vsd_guidance_scale_phi: 1.0
+    # -------------------------------------------------------------------------
     guidance_scale: 1.
     min_step_percent: 0.2
     max_step_percent: 0.6
     attention_auto_machine_weight: 1.0
     reference_attn: true
 
-  guidance_3d_type: "stable_zero123-unified-guidance"
+  guidance_3d_type: "stable-zero123-unified-guidance"
   guidance_3d:
+    # ---- VSD 3D 引导核心开关（仅 guidance_type == "vsd" 时生效）----
+    # guidance_type: "sds"（默认）或 "vsd"。
+    #   "vsd" 启用 teacher - phi 结构以增强多视角一致性。
     guidance_type: "sds"
+    # ---- 动态guidance scale配置 ----
+    # 注意：dynamic_scale_min_gs 必须 < guidance_scale
+    use_dynamic_scale: true
+    dynamic_scale_min_gs: 0.1  # 必须 < guidance_scale (0.5)
+    dynamic_scale_beta: 0.6    # β参数，<1时前期增长快后期平缓
+    # ---- VSD φ 模型（仅 guidance_type == "vsd" 时生效）----
+    # vsd_phi_model_name_or_path: phi 独立 checkpoint 路径；null = 与 teacher 共享 base。
+    #   建议通过 Model Hub 预下载 ds3d_vsd_phi 后填入本地路径。
+    vsd_phi_model_name_or_path: null
+    # vsd_guidance_scale_phi: phi 分支的 CFG 强度（仅 guidance_type == "vsd" 时生效）。
+    vsd_guidance_scale_phi: 1.0
     guidance_scale: 0.5
     min_step_percent: 0.3
     max_step_percent: 0.8
+    # ---- VSD LoRA 在线训练参数（仅 guidance_type == "vsd" 时生效）----
+    # vsd_use_lora: true（推荐）= 应用 LoRA 减少显存占用；false = 全量微调 phi。
+    vsd_use_lora: true
+    # vsd_lora_cfg_training: true = LoRA 训练时以 ~10% 概率使用无分类器引导。
+    vsd_lora_cfg_training: false
+    # vsd_lora_n_timestamp_samples: 每步采样时间步数，1 = 标准单步采样。
+    vsd_lora_n_timestamp_samples: 1
+    # vsd_lora_training_interval: LoRA 训练间隔，1 = 每步训练，>1 = 降低频率节省显存。
+    vsd_lora_training_interval: 2  # Increased from 1 to save VRAM
+    # vsd_lora_learning_rate: LoRA 训练学习率，建议 [1e-5, 1e-4]。
+    vsd_lora_learning_rate: 1.0e-4
+    # vsd_use_camera_condition: true（推荐）= φ 推理/训练时注入相机条件。
+    vsd_use_camera_condition: true
+    # vsd_camera_condition_type: "extrinsics"（推荐）/ "mvp" / "spherical"。
+    vsd_camera_condition_type: "extrinsics"
     cond_image_path: ${data.image_path}
     cond_elevation_deg: ${data.default_elevation_deg}
     cond_azimuth_deg: ${data.default_azimuth_deg}
@@ -136,10 +177,10 @@ trainer:
   num_sanity_val_steps: 0
   val_check_interval: 100
   enable_progress_bar: false
-  precision: 32
+  precision: 32  # Use mixed precision to save VRAM
 
 checkpoint:
   save_last: true
-  save_top_k: -1
-  every_n_train_steps: 100
+  save_top_k: 0
+  # 不在训练中间保存，只在结束时保存 last.ckpt
 

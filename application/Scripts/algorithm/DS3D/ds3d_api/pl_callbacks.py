@@ -27,14 +27,25 @@ class JsonlTrainProgressCallback:
     def on_train_start(self, trainer, pl_module) -> None:  # noqa: ANN001
         total = _get_total_steps(trainer)
         self._emitter.stage("train")
-        self._emitter.progress("train", int(getattr(trainer, "global_step", 0)), int(total))
+        # 使用实际训练步数（如果可用）
+        step = self._get_actual_step(pl_module, trainer)
+        self._emitter.progress("train", step, int(total))
 
     def on_train_batch_end(self, trainer, pl_module, outputs, batch, batch_idx) -> None:  # noqa: ANN001
-        step = int(getattr(trainer, "global_step", 0))
+        # 使用实际训练步数（如果可用）
+        step = self._get_actual_step(pl_module, trainer)
         if step % max(1, int(self._cfg.everyNSteps)) != 0:
             return
         total = _get_total_steps(trainer)
         self._emitter.progress("train", step, int(total))
+
+    def _get_actual_step(self, pl_module, trainer) -> int:  # noqa: ANN001
+        """获取实际训练步数（不受预览拖动影响）。"""
+        # 优先使用模块的 actual_train_step 属性
+        if hasattr(pl_module, 'actual_train_step'):
+            return int(pl_module.actual_train_step)
+        # 回退到 trainer.global_step
+        return int(getattr(trainer, "global_step", 0))
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,14 +70,22 @@ class PreviewRenderCallback:
     ) -> None:
         self._preview_server = preview_server
         self._cfg = cfg or PreviewRenderCallbackConfig()
+        self._was_skipped = False
 
     def on_train_batch_start(self, trainer, pl_module, batch, batch_idx) -> None:  # noqa: ANN001
         req = self._preview_server.popLatestRequest()
         if req is not None:
             self._render_and_send(pl_module, req)
-        pl_module._preview_skip_train_batch = bool(self._preview_server.isDraggingActive())  # noqa: SLF001
+        is_dragging = self._preview_server.isDraggingActive()
+        pl_module._preview_skip_train_batch = is_dragging  # noqa: SLF001
+        self._was_skipped = is_dragging
 
     def on_train_batch_end(self, trainer, pl_module, outputs, batch, batch_idx) -> None:  # noqa: ANN001
+        # 如果当前批次被跳过，修正 global_step
+        if self._was_skipped:
+            self._undo_global_step_increment(trainer)
+            self._was_skipped = False
+
         step = int(getattr(trainer, "global_step", 0))
         if self._preview_server.isDraggingActive():
             return
@@ -77,6 +96,23 @@ class PreviewRenderCallback:
         if req is None:
             return
         self._render_and_send(pl_module, req)
+
+    def _undo_global_step_increment(self, trainer) -> None:  # noqa: ANN001
+        """撤销因跳过批次而增加的 global_step。"""
+        try:
+            # PyTorch Lightning 1.x/2.x 兼容方式
+            # 直接修改内部存储的 global_step
+            loop = trainer.fit_loop
+            if hasattr(loop, 'epoch_loop'):
+                epoch_loop = loop.epoch_loop
+                if hasattr(epoch_loop, 'global_step'):
+                    current = int(epoch_loop.global_step)
+                    epoch_loop.global_step = max(0, current - 1)
+                elif hasattr(epoch_loop, '_global_step'):
+                    current = int(epoch_loop._global_step)  # noqa: SLF001
+                    epoch_loop._global_step = max(0, current - 1)  # noqa: SLF001
+        except (AttributeError, TypeError):
+            pass  # 如果修改失败，至少不会崩溃
 
     def _render_and_send(self, pl_module, req: PreviewRequest) -> None:  # noqa: ANN001
         out = pl_module.renderPreviewFrame(req)  # expected {"image": np.ndarray, "error": str}

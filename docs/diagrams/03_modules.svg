@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 580" width="900" height="580">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2c3e50"/>
+    </marker>
+    <marker id="arrowDash" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#7f8c8d"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="900" height="580" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="450" y="30" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#2c3e50">Figure 3: Module Interaction Diagram</text>
+
+  <!-- Model Hub -->
+  <rect x="40" y="60" width="250" height="180" rx="0" fill="#fff" stroke="#3498db" stroke-width="2"/>
+  <rect x="40" y="60" width="250" height="28" rx="0" fill="#3498db"/>
+  <text x="165" y="80" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#fff">Model Hub</text>
+
+  <rect x="55" y="100" width="105" height="35" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="107" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">ModelHubController</text>
+
+  <rect x="170" y="100" width="105" height="35" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="222" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">ModelHubWindow</text>
+
+  <rect x="55" y="145" width="105" height="35" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="107" y="167" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">HFDownloader</text>
+
+  <rect x="170" y="145" width="105" height="35" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="222" y="167" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">ModelCatalog</text>
+
+  <rect x="55" y="190" width="220" height="35" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="165" y="212" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">AppConfig / AppPaths</text>
+
+  <!-- Designer -->
+  <rect x="610" y="60" width="250" height="180" rx="0" fill="#fff" stroke="#e74c3c" stroke-width="2"/>
+  <rect x="610" y="60" width="250" height="28" rx="0" fill="#e74c3c"/>
+  <text x="735" y="80" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#fff">Designer</text>
+
+  <rect x="625" y="100" width="105" height="35" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="677" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">DesignController</text>
+
+  <rect x="740" y="100" width="105" height="35" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="792" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">DesignWindow</text>
+
+  <rect x="625" y="145" width="105" height="35" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="677" y="167" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">PreviewWidget</text>
+
+  <rect x="740" y="145" width="105" height="35" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="792" y="167" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">Panel Widgets</text>
+
+  <rect x="625" y="190" width="220" height="35" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="735" y="212" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">HistoryStorage / DS3DUIDefaults</text>
+
+  <!-- DS3D Algorithm -->
+  <rect x="325" y="300" width="250" height="180" rx="0" fill="#fff" stroke="#9b59b6" stroke-width="2"/>
+  <rect x="325" y="300" width="250" height="28" rx="0" fill="#9b59b6"/>
+  <text x="450" y="320" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#fff">DS3D Algorithm</text>
+
+  <rect x="340" y="340" width="105" height="35" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="392" y="362" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">DS3DAlgorithm</text>
+
+  <rect x="455" y="340" width="105" height="35" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="507" y="362" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">DS3DJobRunner</text>
+
+  <rect x="340" y="385" width="105" height="35" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="392" y="407" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">PreviewSocket</text>
+
+  <rect x="455" y="385" width="105" height="35" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="507" y="407" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">WorkerProcess</text>
+
+  <rect x="340" y="430" width="220" height="35" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="450" y="452" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">ThreeStudio Systems</text>
+
+  <!-- Shared -->
+  <rect x="40" y="300" width="200" height="100" rx="0" fill="#fff" stroke="#27ae60" stroke-width="2"/>
+  <rect x="40" y="300" width="200" height="28" rx="0" fill="#27ae60"/>
+  <text x="140" y="320" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#fff">Shared</text>
+
+  <rect x="55" y="340" width="170" height="22" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="140" y="355" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">AppConfig</text>
+
+  <rect x="55" y="368" width="170" height="22" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="140" y="383" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">AppPaths</text>
+
+  <!-- External -->
+  <rect x="660" y="300" width="200" height="100" rx="0" fill="#fff" stroke="#34495e" stroke-width="2"/>
+  <rect x="660" y="300" width="200" height="28" rx="0" fill="#34495e"/>
+  <text x="760" y="320" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#fff">External Services</text>
+
+  <rect x="675" y="340" width="170" height="22" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="760" y="355" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">HuggingFace Hub</text>
+
+  <rect x="675" y="368" width="170" height="22" rx="0" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="760" y="383" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">PyTorch Lightning</text>
+
+  <!-- Connections -->
+  <!-- Model Hub -> DS3D -->
+  <path d="M165 240 L165 270 L380 270 L380 300" stroke="#2c3e50" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="272" y="262" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">Model Files</text>
+
+  <!-- Designer -> DS3D -->
+  <path d="M735 240 L735 270 L520 270 L520 300" stroke="#2c3e50" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="627" y="262" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">Job Spec</text>
+
+  <!-- Shared -> Others (dashed) -->
+  <path d="M240 350 L325 350 L325 390 L325 390" stroke="#7f8c8d" stroke-width="1" fill="none" stroke-dasharray="4,2" marker-end="url(#arrowDash)"/>
+  <path d="M140 300 L140 270 L165 270 L165 240" stroke="#7f8c8d" stroke-width="1" fill="none" stroke-dasharray="4,2" marker-end="url(#arrowDash)"/>
+
+  <!-- External -> Model Hub -->
+  <path d="M660 350 L630 350 L630 165 L290 165" stroke="#7f8c8d" stroke-width="1" fill="none" stroke-dasharray="4,2" marker-end="url(#arrowDash)"/>
+  <text x="460" y="155" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">Download Models</text>
+
+  <!-- Designer <-> DS3D Preview -->
+  <path d="M625 165 L575 165 L575 400 L575 400" stroke="#9b59b6" stroke-width="1.5" fill="none" stroke-dasharray="4,2"/>
+  <text x="580" y="285" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#9b59b6" transform="rotate(-90, 580, 285)">Preview Socket</text>
+
+  <!-- Legend -->
+  <rect x="40" y="500" width="820" height="65" rx="0" fill="#f8f9fa" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="60" y="522" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#2c3e50">Legend:</text>
+
+  <line x1="60" y1="542" x2="100" y2="542" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="115" y="546" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">Data Flow</text>
+
+  <line x1="200" y1="542" x2="240" y2="542" stroke="#7f8c8d" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arrowDash)"/>
+  <text x="255" y="546" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">Dependency</text>
+
+  <rect x="350" y="532" width="20" height="20" rx="0" fill="#fff" stroke="#3498db" stroke-width="2"/>
+  <text x="380" y="546" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">Model Hub</text>
+
+  <rect x="460" y="532" width="20" height="20" rx="0" fill="#fff" stroke="#e74c3c" stroke-width="2"/>
+  <text x="490" y="546" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">Designer</text>
+
+  <rect x="560" y="532" width="20" height="20" rx="0" fill="#fff" stroke="#9b59b6" stroke-width="2"/>
+  <text x="590" y="546" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">DS3D Algorithm</text>
+
+  <rect x="700" y="532" width="20" height="20" rx="0" fill="#fff" stroke="#27ae60" stroke-width="2"/>
+  <text x="730" y="546" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">Shared</text>
+</svg>

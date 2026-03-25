@@ -1,0 +1,210 @@
+# generated: 2026-03-14
+# last_updated: 2026-03-22
+# project: 3DDesigner
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: _bmad-output/implementation-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Epic Status Transitions:
+#   - backlog → in-progress: Automatically when first story is created (via create-story)
+#   - in-progress → done: Manually when all stories reach 'done' status
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review (via Dev's code-review workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when first story is created
+# - Stories can be worked in parallel if team capacity allows
+# - SM typically creates next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+
+generated: "2026-03-14"
+last_updated: "2026-03-22"
+# VSD Epic 完成日期: 2026-03-21
+# mesh-export-epic-4 完成日期: 2026-03-21
+project: 3DDesigner
+project_key: NOKEY
+tracking_system: file-system
+story_location: "_bmad-output/implementation-artifacts"
+
+development_status:
+  # ===========================================
+  # VSD 引入 (epics.md) - ✅ 已完成
+  # 完成日期: 2026-03-21
+  # ===========================================
+  vsd-epic-1: done
+  1-1-vsd-model-catalog: done
+  1-2-vsd-modelroot-resolve: done
+  vsd-epic-1-retrospective: done
+
+  vsd-epic-2: done
+  2-1-vsd-configure-phi: done
+  2-2-vsd-forward-loss: done
+  2-3-vsd-lora-training: done
+  vsd-epic-2-retrospective: done
+
+  vsd-epic-3: done
+  3-1-system-loss-selection: done
+  3-2-vsd-config-docs: done
+  3-3-vsd-path-validation: done
+  vsd-epic-3-retrospective: done
+
+  # ===========================================
+  # 用户设置功能 (settings-epics.md) - ✅ 已完成
+  # 完成日期: 2026-03-21
+  # ===========================================
+  settings-epic-1: done
+  settings-1-1-add-settings-button: done
+  settings-1-2-settings-dialog-popup: done
+  settings-epic-1-retrospective: done
+
+  settings-epic-2: done
+  settings-2-1-extend-appconfig: done
+  settings-2-2-path-config-ui: done
+  settings-2-3-folder-dialog: done
+  settings-2-4-config-save-persist: done
+  settings-2-5-config-cancel: done
+  settings-2-6-config-realtime-effect: done
+  settings-2-7-path-validation: done
+  settings-epic-2-retrospective: done
+
+  # ===========================================
+  # 历史资源面板 (history-resources-epics.md)
+  # 依赖: settings-epic (trainingSaveDir), mesh-export-epic-4 (导出面板)
+  # 建议优先级: 低 (依赖多个前置 Epic)
+  # 开发日期: 2026-03-21
+  # ===========================================
+  history-epic-1: done
+  history-1-1-panel-base-structure: done
+  history-1-2-grid-layout: done
+  history-1-3-preview-card: done
+  history-1-4-empty-state: done
+  history-epic-1-retrospective: optional
+
+  history-epic-2: done
+  history-2-1-storage-structure: done
+  history-2-2-auto-save-preview: done
+  history-2-3-auto-save-params: done
+  history-2-4-metadata-management: done
+  history-epic-2-retrospective: optional
+
+  history-epic-3: done
+  history-3-1-load-params: done
+  history-3-2-switch-to-export-panel: done
+  history-3-3-load-feedback: done
+  history-epic-3-retrospective: optional
+
+  history-epic-4: done
+  history-4-1-delete-ui: done
+  history-4-2-delete-logic: done
+  history-4-3-clear-all: done
+  history-4-4-context-menu: optional
+  history-epic-4-retrospective: optional
+
+  # ===========================================
+  # 网格导出优化 (mesh-export-optimization-epics.md)
+  # 提供: Story 4.1 为 ui-enhancement 提供架构基础
+  # 建议优先级: 中 (UI增强的前置依赖)
+  # 完成日期: 2026-03-21
+  # ===========================================
+  mesh-export-epic-1: done
+  mesh-export-1-1-add-dependencies: done
+  mesh-export-1-2-quad-remesh-method: done
+  mesh-export-1-3-triangle-remesh-method: done
+  mesh-export-epic-1-retrospective: optional
+
+  mesh-export-epic-2: done
+  mesh-export-2-1-quad-remesh-core: done
+  mesh-export-2-2-mesh-smoothing: done
+  mesh-export-2-3-triangle-remesh-simplify: done
+  mesh-export-2-4-uv-unwrap-optimize: done
+  mesh-export-epic-2-retrospective: optional
+
+  mesh-export-epic-3: done
+  mesh-export-3-1-extend-exporter-config: done
+  mesh-export-3-2-integrate-remesh-export: done
+  mesh-export-3-3-yaml-config-example: done
+  mesh-export-epic-3-retrospective: optional
+
+  mesh-export-epic-4: done
+  mesh-export-4-1-qstackedwidget-dual-state: done
+  mesh-export-4-2-export-panel: done
+  mesh-export-4-3-export-progress-dialog: done
+  mesh-export-4-4-export-complete-actions: done
+  mesh-export-4-5-preset-system: done
+  mesh-export-4-6-realtime-preview: done
+  mesh-export-epic-4-retrospective: optional
+
+  # ===========================================
+  # UI 交互增强 (ui-enhancement-epics.md)
+  # 依赖: mesh-export-epic-4-story-4-1 (QStackedWidget 架构)
+  # 建议优先级: 中 (依赖 mesh-export-epic-4)
+  # 开发日期: 2026-03-21
+  # ===========================================
+  ui-enhance-epic-1: in-progress
+  ui-enhance-1-1-extend-session-state: done
+  ui-enhance-1-2-controller-signals: done
+  ui-enhance-1-3-params-panel-widget: done
+  ui-enhance-1-4-panel-enable-disable: done
+  ui-enhance-1-5-pass-params-to-ds3d: done
+  ui-enhance-epic-1-retrospective: optional
+
+  ui-enhance-epic-2: done
+  ui-enhance-2-1-render-toolbar-widget: done
+  ui-enhance-2-2-overlay-to-preview: done
+  ui-enhance-2-3-stage-conditional-display: done
+  ui-enhance-2-4-controller-render-signal: done
+  ui-enhance-2-5-jsonl-render-mode: done
+  ui-enhance-epic-2-retrospective: optional
+
+  ui-enhance-epic-3: done
+  ui-enhance-3-1-runner-render-mode: done
+  ui-enhance-3-2-dynamic123-render-switch: done
+  ui-enhance-3-3-wireframe-render: done
+  ui-enhance-3-4-pbr-render: done
+  ui-enhance-3-5-runpy-render-mode: done
+  ui-enhance-epic-3-retrospective: optional
+
+  # ===========================================
+  # 训练稳定性改进 (training-stability-epics.md)
+  # 基于专利方法：动态混合扩散模型
+  # 目标：解决背部变黑、纹理偏离问题
+  # 建议优先级: 高 (核心算法改进)
+  # 创建日期: 2026-03-22
+  # Stories创建日期: 2026-03-22
+  # ===========================================
+  stability-epic-1: in-progress
+  stability-1-1-triangle-scale: done
+  stability-1-2-timestep-anneal: done
+  stability-1-3-clip-dynamic: done
+  stability-1-4-2d-3d-coordination: done
+  stability-1-5-vsd-adaptation: done
+  stability-epic-1-retrospective: optional
+
+  stability-epic-2: done
+  stability-2-1-timestep-range: done
+  stability-2-2-grad-clip: done
+  stability-2-3-weighting-strategy: done
+  stability-epic-2-retrospective: optional
+
+  stability-epic-3: done
+  stability-3-1-config-update: done
+  stability-3-2-docs-update: done
+  stability-3-3-debug-monitor: done
+  stability-epic-3-retrospective: optional

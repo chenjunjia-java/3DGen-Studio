@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 650" width="900" height="650">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2c3e50"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#3498db"/>
+    </marker>
+    <marker id="arrowDash" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="none" stroke="#7f8c8d" stroke-width="1"/>
+    </marker>
+  </defs>
+
+  <rect width="900" height="650" fill="#ffffff"/>
+  <text x="450" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#2c3e50">Figure 10: PreviewSocket TCP Protocol (JSONL + Binary Packet)</text>
+
+  <rect x="40" y="55" width="820" height="560" rx="0" fill="none" stroke="#2c3e50" stroke-width="2"/>
+
+  <!-- Top participants -->
+  <rect x="70" y="95" width="250" height="150" rx="0" fill="#ecf0f1" stroke="#3498db" stroke-width="2"/>
+  <rect x="70" y="95" width="250" height="28" rx="0" fill="#3498db"/>
+  <text x="195" y="114" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#ffffff">Client Side</text>
+  <text x="95" y="150" font-family="Courier New, monospace" font-size="9.5" fill="#34495e">DesignController</text>
+  <text x="95" y="170" font-family="Courier New, monospace" font-size="9.5" fill="#34495e">flushPreviewRequest()</text>
+  <text x="95" y="190" font-family="Courier New, monospace" font-size="9.5" fill="#7f8c8d">sendPreviewRequest(payload)</text>
+
+  <rect x="350" y="95" width="480" height="150" rx="0" fill="#fff" stroke="#9b59b6" stroke-width="2"/>
+  <rect x="350" y="95" width="480" height="28" rx="0" fill="#9b59b6"/>
+  <text x="590" y="114" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#ffffff">DS3DJobRunner (TCP Client)</text>
+  <text x="380" y="150" font-family="Courier New, monospace" font-size="9.5" fill="#34495e">connect(127.0.0.1, preview_port)</text>
+  <text x="380" y="170" font-family="Courier New, monospace" font-size="9.5" fill="#34495e">reader thread: _previewReaderLoop()</text>
+  <text x="380" y="190" font-family="Courier New, monospace" font-size="9.5" fill="#7f8c8d">emit previewFrameEmitted(jobId, {meta,jpeg})</text>
+
+  <!-- Server -->
+  <rect x="70" y="265" width="780" height="170" rx="0" fill="#fff" stroke="#27ae60" stroke-width="2"/>
+  <rect x="70" y="265" width="780" height="28" rx="0" fill="#27ae60"/>
+  <text x="460" y="284" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#ffffff">PreviewSocketServer (worker_main subprocess)</text>
+
+  <rect x="90" y="305" width="300" height="70" rx="0" fill="#f8f9fa" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="240" y="332" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">Request: JSON Line</text>
+  <text x="240" y="350" text-anchor="middle" font-family="Courier New, monospace" font-size="9" fill="#7f8c8d">type="preview_request" + camera params</text>
+  <text x="240" y="367" text-anchor="middle" font-family="Courier New, monospace" font-size="8.8" fill="#34495e">newline delimited: ... + "\n"</text>
+
+  <rect x="420" y="305" width="210" height="70" rx="0" fill="#f8f9fa" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="525" y="332" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">State update</text>
+  <text x="525" y="350" text-anchor="middle" font-family="Courier New, monospace" font-size="9" fill="#7f8c8d">latest_request / dragging_active</text>
+
+  <rect x="650" y="305" width="200" height="70" rx="0" fill="#f8f9fa" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="750" y="332" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">Response: Packet</text>
+  <text x="750" y="350" text-anchor="middle" font-family="Courier New, monospace" font-size="9" fill="#7f8c8d">header_len + header + payload_len + jpeg</text>
+
+  <!-- arrows -->
+  <line x1="320" y1="175" x2="350" y2="175" stroke="#3498db" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <text x="335" y="165" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">preview_request JSON</text>
+
+  <line x1="590" y1="245" x2="460" y2="265" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowDash)"/>
+  <text x="540" y="255" text-anchor="start" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">socket stream</text>
+
+  <line x1="460" y1="435" x2="590" y2="245" stroke="#27ae60" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="520" y="420" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">preview_frame packets</text>
+
+  <!-- Packet format -->
+  <rect x="70" y="455" width="780" height="150" rx="0" fill="#f8f9fa" stroke="#bdc3c7" stroke-width="1.2"/>
+  <text x="90" y="480" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#2c3e50">Binary Packet Layout (big-endian)</text>
+
+  <rect x="110" y="500" width="150" height="45" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="185" y="528" text-anchor="middle" font-family="Courier New, monospace" font-size="9.5" fill="#2c3e50">uint32 header_len</text>
+
+  <rect x="270" y="500" width="190" height="45" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="365" y="528" text-anchor="middle" font-family="Courier New, monospace" font-size="9.5" fill="#2c3e50">header_json bytes</text>
+  <text x="365" y="542" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.2" fill="#7f8c8d">meta: requestId,isDragging,w,h,error</text>
+
+  <rect x="470" y="500" width="140" height="45" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="540" y="528" text-anchor="middle" font-family="Courier New, monospace" font-size="9.5" fill="#2c3e50">uint32 payload_len</text>
+
+  <rect x="620" y="500" width="170" height="45" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="705" y="528" text-anchor="middle" font-family="Courier New, monospace" font-size="9.5" fill="#2c3e50">jpeg bytes</text>
+  <text x="705" y="542" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.2" fill="#7f8c8d">RGB frame encoded via PIL</text>
+
+  <text x="90" y="620" font-family="Arial, sans-serif" font-size="10" fill="#7f8c8d">DS3DJobRunner receives exact sizes using _recv_exact() then emits previewFrameEmitted.</text>
+</svg>
+

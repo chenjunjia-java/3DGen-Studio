@@ -52,6 +52,14 @@ class Mesh:
             )
         )
 
+        # Handle empty mesh case - return original mesh if no components found
+        if len(components) == 0:
+            threestudio.warn(
+                "Mesh has no connected components, skipping outlier removal. "
+                "This may indicate a degenerate or empty mesh."
+            )
+            return self
+
         n_faces_threshold: int
         if isinstance(outlier_n_faces_threshold, float):
             # set the threshold to the number of faces in the largest component multiplied by outlier_n_faces_threshold
@@ -248,6 +256,54 @@ class Mesh:
             xatlas_chart_options, xatlas_pack_options
         )
 
+    def unwrap_uv_optimized(
+        self,
+        island_padding: float = 4.0,
+        max_chart_area: float = 0.0,
+        max_boundary_length: float = 0.0,
+        normal_deviation_weight: float = 2.0,
+        normal_seam_weight: float = 4.0,
+        texture_seam_weight: float = 0.5,
+        cost_smoothing_weight: float = 0.0,
+    ) -> None:
+        """
+        Perform optimized UV unwrapping with enhanced parameters for better UV space utilization.
+
+        Args:
+            island_padding: Padding between UV islands (in pixels).
+            max_chart_area: Maximum chart area threshold (0 = no limit).
+            max_boundary_length: Maximum boundary length threshold (0 = no limit).
+            normal_deviation_weight: Weight for normal deviation in charting.
+            normal_seam_weight: Weight for normal seams in charting.
+            texture_seam_weight: Weight for texture seams in charting.
+            cost_smoothing_weight: Weight for cost smoothing in charting.
+        """
+        threestudio.info("Performing optimized UV unwrapping...")
+
+        import xatlas
+
+        # Set up chart options with optimized parameters
+        chart_options = {
+            "max_chart_area": max_chart_area,
+            "max_boundary_length": max_boundary_length,
+            "normal_deviation_weight": normal_deviation_weight,
+            "normal_seam_weight": normal_seam_weight,
+            "texture_seam_weight": texture_seam_weight,
+            "cost_smoothing_weight": cost_smoothing_weight,
+        }
+
+        # Set up pack options with optimized parameters
+        pack_options = {
+            "padding": island_padding,
+            "texels_per_unit": 0.0,  # Auto-compute
+            "resolution": 0,  # Auto-compute based on texture size
+            "block_align": False,
+            "brute_force": False,  # Use faster algorithm
+        }
+
+        self._v_tex, self._t_tex_idx = self._unwrap_uv(chart_options, pack_options)
+        threestudio.info("Optimized UV unwrapping complete.")
+
     def set_vertex_color(self, v_rgb):
         assert v_rgb.shape[0] == self.v_pos.shape[0]
         self._v_rgb = v_rgb
@@ -303,7 +359,189 @@ class Mesh:
     def laplacian(self) -> Float[Tensor, ""]:
         with torch.no_grad():
             L = self._laplacian_uniform()
-        loss = L.mm(self.v_pos)
-        loss = loss.norm(dim=1)
-        loss = loss.mean()
+        v = self.v_pos
+        # CUDA sparse-dense matmul has no fp16/bf16 implementation, and autocast
+        # may still downcast this op even when v is nominally float32.
+        if v.is_cuda:
+            with torch.amp.autocast("cuda", enabled=False):
+                Lf = torch.sparse_coo_tensor(
+                    L.indices(), L.values().float(), L.shape, device=L.device
+                ).coalesce()
+                diff = Lf.mm(v.float())
+                loss = diff.norm(dim=1).mean()
+            if v.dtype in (torch.float16, torch.bfloat16):
+                loss = loss.to(v.dtype)
+        else:
+            loss = L.mm(v).norm(dim=1).mean()
         return loss
+
+    def quad_remesh(
+        self,
+        quad_vertex_count: int = -1,
+        quad_rosy: int = 4,
+        quad_crease_angle: float = -1.0,
+        quad_smooth_iter: int = 2,
+        quad_align_to_boundaries: bool = False,
+    ) -> "Mesh":
+        """
+        Convert triangular mesh to quad mesh using pynim.
+
+        Args:
+            quad_vertex_count: Target vertex count. -1 means keep original vertex count.
+            quad_rosy: Rotationally symmetric field direction (4 for quad).
+            quad_crease_angle: Crease angle for feature preservation. -1 means automatic.
+            quad_smooth_iter: Number of smoothing iterations.
+            quad_align_to_boundaries: Whether to align to mesh boundaries.
+
+        Returns:
+            A new Mesh object with quad topology.
+        """
+        import trimesh
+
+        try:
+            import pynim
+        except ImportError:
+            threestudio.warn(
+                "pynim not installed. Please install it with: pip install pynim"
+            )
+            return self
+
+        threestudio.info("Performing quad remeshing...")
+
+        # Convert to numpy for pynim processing (CPU only)
+        v_pos_np = self.v_pos.detach().cpu().numpy().astype(np.float64)
+        t_pos_idx_np = self.t_pos_idx.detach().cpu().numpy().astype(np.int64)
+
+        # Create trimesh for validation
+        trimesh_obj = trimesh.Trimesh(vertices=v_pos_np, faces=t_pos_idx_np)
+
+        # Perform quad remeshing using pynim
+        try:
+            v_remesh, f_remesh = pynim.remesh(
+                v_pos_np,
+                t_pos_idx_np,
+                quad_vertex_count,
+                rosy=quad_rosy,
+                posy=4,
+                creaseAngle=quad_crease_angle,
+                smooth_iter=quad_smooth_iter,
+                align_to_boundaries=quad_align_to_boundaries,
+            )
+        except Exception as e:
+            threestudio.warn(f"Quad remeshing failed: {e}. Returning original mesh.")
+            return self
+
+        # Convert back to torch tensors
+        v_remesh = torch.from_numpy(v_remesh).to(self.v_pos.device).float()
+        f_remesh = torch.from_numpy(f_remesh.astype(np.int64)).to(self.t_pos_idx.device)
+
+        threestudio.info(
+            f"Quad remeshing complete: {v_remesh.shape[0]} vertices, {f_remesh.shape[0]} faces"
+        )
+
+        return Mesh(v_remesh, f_remesh)
+
+    def triangle_remesh(
+        self,
+        triangle_average_edge_length_multiplier: Optional[float] = None,
+        triangle_remesh_steps: int = 10,
+        triangle_vertex_count: int = -1,
+    ) -> "Mesh":
+        """
+        Perform high-quality triangle remeshing using gpytoolbox.
+
+        Args:
+            triangle_average_edge_length_multiplier: Multiplier for average edge length.
+                If None, computed automatically from target vertex count.
+            triangle_remesh_steps: Number of remeshing steps for topology optimization.
+            triangle_vertex_count: Target vertex count. -1 means keep original vertex count.
+
+        Returns:
+            A new Mesh object with optimized triangle topology.
+        """
+        import trimesh
+
+        try:
+            import gpytoolbox
+        except ImportError:
+            threestudio.warn(
+                "gpytoolbox not installed. Please install it with: pip install gpytoolbox"
+            )
+            return self
+
+        threestudio.info("Performing triangle remeshing...")
+
+        # Convert to numpy for gpytoolbox processing (CPU only)
+        v_pos_np = self.v_pos.detach().cpu().numpy().astype(np.float64)
+        t_pos_idx_np = self.t_pos_idx.detach().cpu().numpy().astype(np.int64)
+
+        current_vertex_count = v_pos_np.shape[0]
+
+        # Handle vertex count adjustment
+        if triangle_vertex_count > 0 and triangle_vertex_count != current_vertex_count:
+            if triangle_vertex_count < current_vertex_count:
+                # Decimate mesh
+                threestudio.info(
+                    f"Decimating mesh from {current_vertex_count} to {triangle_vertex_count} vertices..."
+                )
+                try:
+                    v_pos_np, t_pos_idx_np = gpytoolbox.decimate(
+                        v_pos_np, t_pos_idx_np, triangle_vertex_count
+                    )
+                except Exception as e:
+                    threestudio.warn(f"Decimation failed: {e}. Using original mesh.")
+            else:
+                # Subdivide mesh
+                threestudio.info(
+                    f"Subdividing mesh from {current_vertex_count} to {triangle_vertex_count} vertices..."
+                )
+                try:
+                    v_pos_np, t_pos_idx_np = gpytoolbox.subdivide(
+                        v_pos_np, t_pos_idx_np, iters=1
+                    )
+                except Exception as e:
+                    threestudio.warn(f"Subdivision failed: {e}. Using original mesh.")
+
+        # Compute target edge length if not specified
+        if triangle_average_edge_length_multiplier is None:
+            # Estimate average edge length from current mesh
+            trimesh_obj = trimesh.Trimesh(vertices=v_pos_np, faces=t_pos_idx_np)
+            edges = trimesh_obj.edges_unique
+            edge_lengths = np.linalg.norm(
+                v_pos_np[edges[:, 0]] - v_pos_np[edges[:, 1]], axis=1
+            )
+            avg_edge_length = np.mean(edge_lengths)
+            triangle_average_edge_length_multiplier = avg_edge_length
+        else:
+            # Compute from multiplier
+            trimesh_obj = trimesh.Trimesh(vertices=v_pos_np, faces=t_pos_idx_np)
+            edges = trimesh_obj.edges_unique
+            edge_lengths = np.linalg.norm(
+                v_pos_np[edges[:, 0]] - v_pos_np[edges[:, 1]], axis=1
+            )
+            avg_edge_length = np.mean(edge_lengths)
+            triangle_average_edge_length_multiplier = (
+                avg_edge_length * triangle_average_edge_length_multiplier
+            )
+
+        # Perform Botsch remeshing for topology optimization
+        try:
+            v_remesh, f_remesh = gpytoolbox.remesh_botsch(
+                v_pos_np,
+                t_pos_idx_np,
+                triangle_remesh_steps,
+                h=triangle_average_edge_length_multiplier,
+            )
+        except Exception as e:
+            threestudio.warn(f"Botsch remeshing failed: {e}. Returning current mesh.")
+            v_remesh, f_remesh = v_pos_np, t_pos_idx_np
+
+        # Convert back to torch tensors
+        v_remesh = torch.from_numpy(v_remesh).to(self.v_pos.device).float()
+        f_remesh = torch.from_numpy(f_remesh.astype(np.int64)).to(self.t_pos_idx.device)
+
+        threestudio.info(
+            f"Triangle remeshing complete: {v_remesh.shape[0]} vertices, {f_remesh.shape[0]} faces"
+        )
+
+        return Mesh(v_remesh, f_remesh)

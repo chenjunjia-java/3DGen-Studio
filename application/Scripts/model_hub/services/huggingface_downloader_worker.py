@@ -5,6 +5,7 @@ import sys
 import threading
 from dataclasses import dataclass
 from pathlib import Path
+from time import monotonic
 from time import sleep
 
 from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot
@@ -99,6 +100,20 @@ class HuggingFaceDownloaderWorker(QObject):
             # Skip LFS pointer metadata and keep only actual files.
             files = [f for f in files if f and not f.endswith(".gitattributes")]
 
+            # Fetch metadata once (size, etc.) for progress estimates.
+            size_map: dict[str, int] = {}
+            try:
+                repo_info = api.repo_info(
+                    repo_id=job.repoId, revision=job.revision, files_metadata=True
+                )
+                for sibling in getattr(repo_info, "siblings", []) or []:
+                    name = getattr(sibling, "rfilename", None)
+                    if not name:
+                        continue
+                    size_map[str(name)] = int(getattr(sibling, "size", 0) or 0)
+            except Exception:
+                size_map = {}
+
             allow = [str(x).strip() for x in (job.allowPatterns or []) if str(x).strip()]
             ignore = [str(x).strip() for x in (job.ignorePatterns or []) if str(x).strip()]
 
@@ -112,6 +127,9 @@ class HuggingFaceDownloaderWorker(QObject):
             total = len(files)
             done = 0
 
+            repo_dir = hub_cache_dir / f"models--{job.repoId.replace('/', '--')}"
+            blobs_dir = repo_dir / "blobs"
+
             for filename in files:
                 if self._cancelled.is_set():
                     return
@@ -120,34 +138,103 @@ class HuggingFaceDownloaderWorker(QObject):
                 if self._cancelled.is_set():
                     return
 
-                # Get file size from API to estimate progress
-                try:
-                    file_info = api.repo_info(repo_id=job.repoId, revision=job.revision, files_metadata=True)
-                    file_size = 0
-                    for sibling in getattr(file_info, 'siblings', []):
-                        if getattr(sibling, 'rfilename', None) == filename:
-                            file_size = getattr(sibling, 'size', 0)
-                            break
-
-                    # Emit start of file download
-                    self.fileProgress.emit(job.modelId, filename, 0, file_size)
-                except Exception:
-                    # If we can't get file size, just emit with 0
-                    self.fileProgress.emit(job.modelId, filename, 0, 0)
+                file_size = int(size_map.get(filename, 0) or 0)
+                self.fileProgress.emit(job.modelId, filename, 0, file_size)
 
                 # Resume download is handled by huggingface_hub internally.
-                hf_hub_download(
-                    repo_id=job.repoId,
-                    filename=filename,
-                    revision=job.revision,
-                    cache_dir=str(hub_cache_dir),
-                    resume_download=True,
-                )
+                # Progress reporting (no tqdm dependency):
+                # While hf_hub_download is running, it typically writes a "*.incomplete" temp file
+                # under "<cache>/hub/models--.../blobs". We poll that file size as the current bytes.
+                stop_watch = threading.Event()
+                baseline_incomplete: set[str] = set()
+                try:
+                    if blobs_dir.exists():
+                        baseline_incomplete = {p.name for p in blobs_dir.glob("*.incomplete")}
+                except Exception:
+                    baseline_incomplete = set()
+
+                def _watch_incomplete() -> None:
+                    last_emit_t = 0.0
+                    last_bytes = -1
+                    slow_fallback_next = 0.0
+                    while not stop_watch.is_set():
+                        # Fast path: scan blobs/*.incomplete (non-recursive).
+                        best_path: Path | None = None
+                        best_mtime = -1.0
+                        best_size = -1
+                        try:
+                            if blobs_dir.exists():
+                                for p in blobs_dir.glob("*.incomplete"):
+                                    if p.name in baseline_incomplete:
+                                        continue
+                                    try:
+                                        st = p.stat()
+                                    except OSError:
+                                        continue
+                                    mtime = float(getattr(st, "st_mtime", 0.0) or 0.0)
+                                    if mtime > best_mtime:
+                                        best_mtime = mtime
+                                        best_path = p
+                                        best_size = int(getattr(st, "st_size", 0) or 0)
+                        except Exception:
+                            best_path = None
+
+                        # Slow fallback: some versions may place temp elsewhere; do a recursive scan
+                        # in the repo folder occasionally (throttled).
+                        now = monotonic()
+                        if best_path is None and repo_dir.exists() and now >= slow_fallback_next:
+                            slow_fallback_next = now + 1.2
+                            try:
+                                for p in repo_dir.rglob("*.incomplete"):
+                                    try:
+                                        st = p.stat()
+                                    except OSError:
+                                        continue
+                                    mtime = float(getattr(st, "st_mtime", 0.0) or 0.0)
+                                    if mtime > best_mtime:
+                                        best_mtime = mtime
+                                        best_path = p
+                                        best_size = int(getattr(st, "st_size", 0) or 0)
+                            except Exception:
+                                pass
+
+                        if best_path is not None:
+                            # Throttle UI updates a bit.
+                            if best_size != last_bytes or (now - last_emit_t) >= 0.25:
+                                last_bytes = best_size
+                                last_emit_t = now
+                                self.fileProgress.emit(job.modelId, filename, int(best_size), int(file_size))
+                        sleep(0.15)
+
+                watch_thread = threading.Thread(target=_watch_incomplete, daemon=True)
+                watch_thread.start()
+                try:
+                    downloaded_path = hf_hub_download(
+                        repo_id=job.repoId,
+                        filename=filename,
+                        revision=job.revision,
+                        cache_dir=str(hub_cache_dir),
+                        resume_download=True,
+                    )
+                finally:
+                    stop_watch.set()
+                    try:
+                        watch_thread.join(timeout=0.6)
+                    except Exception:
+                        pass
 
                 # Emit completion of file download
                 try:
-                    if file_size > 0:
-                        self.fileProgress.emit(job.modelId, filename, file_size, file_size)
+                    # If metadata size is missing, fall back to actual downloaded file size.
+                    final_size = file_size
+                    try:
+                        p = Path(str(downloaded_path))
+                        if p.exists() and p.is_file():
+                            final_size = int(p.stat().st_size)
+                    except Exception:
+                        final_size = file_size
+                    if final_size > 0:
+                        self.fileProgress.emit(job.modelId, filename, final_size, final_size)
                 except Exception:
                     pass
 

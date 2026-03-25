@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2c3e50"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#3498db"/>
+    </marker>
+    <marker id="arrowDash" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="none" stroke="#7f8c8d" stroke-width="1"/>
+    </marker>
+  </defs>
+
+  <rect width="900" height="600" fill="#ffffff"/>
+
+  <text x="450" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#2c3e50">Figure 6: MVC + Signal/Slot Message Flow</text>
+
+  <rect x="40" y="55" width="820" height="505" rx="0" fill="none" stroke="#2c3e50" stroke-width="2"/>
+
+  <!-- Left: View -->
+  <rect x="60" y="95" width="240" height="160" rx="0" fill="#ecf0f1" stroke="#3498db" stroke-width="2"/>
+  <rect x="60" y="95" width="240" height="28" rx="0" fill="#3498db"/>
+  <text x="180" y="114" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#ffffff">View Layer (PyQt6 Widgets)</text>
+  <text x="90" y="155" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2c3e50">Model Hub UI</text>
+  <text x="90" y="178" font-family="Arial, sans-serif" font-size="9.5" fill="#34495e">ModelHubWindow</text>
+  <text x="90" y="198" font-family="Arial, sans-serif" font-size="9.5" fill="#7f8c8d">Download dialogs, carousel, state UI</text>
+  <text x="90" y="235" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2c3e50">Designer UI</text>
+  <text x="90" y="258" font-family="Arial, sans-serif" font-size="9.5" fill="#34495e">DesignWindow</text>
+  <text x="90" y="278" font-family="Arial, sans-serif" font-size="9.5" fill="#7f8c8d">PreviewWidget, panels, history/export</text>
+
+  <!-- Middle: Controller -->
+  <rect x="330" y="95" width="240" height="160" rx="0" fill="#ecf0f1" stroke="#ffe66d" stroke-width="2"/>
+  <rect x="330" y="95" width="240" height="28" rx="0" fill="#ffe66d"/>
+  <text x="450" y="114" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#2c3e50">Controller Layer (MVP Presenter)</text>
+  <text x="360" y="155" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2c3e50">Model Hub</text>
+  <text x="360" y="178" font-family="Arial, sans-serif" font-size="9.5" fill="#34495e">ModelHubController</text>
+  <text x="360" y="198" font-family="Arial, sans-serif" font-size="9.5" fill="#7f8c8d">Emits: modelListChanged, downloadStateChanged</text>
+  <text x="360" y="235" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2c3e50">Designer</text>
+  <text x="360" y="258" font-family="Arial, sans-serif" font-size="9.5" fill="#34495e">DesignController</text>
+  <text x="360" y="278" font-family="Arial, sans-serif" font-size="9.5" fill="#7f8c8d">Emits: frameReady, progressUiChanged, exportCompleted</text>
+
+  <!-- Right: Model/State + VM -->
+  <rect x="600" y="95" width="240" height="160" rx="0" fill="#ecf0f1" stroke="#95e1d3" stroke-width="2"/>
+  <rect x="600" y="95" width="240" height="28" rx="0" fill="#95e1d3"/>
+  <text x="720" y="114" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#2c3e50">Model/State (VM)</text>
+  <text x="630" y="155" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2c3e50">Model Hub VM</text>
+  <text x="630" y="178" font-family="Arial, sans-serif" font-size="9.5" fill="#34495e">DownloadStateVM</text>
+  <text x="630" y="198" font-family="Arial, sans-serif" font-size="9.5" fill="#7f8c8d">ModelDetailsVM, ModelListItemVM</text>
+  <text x="630" y="235" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2c3e50">Designer Session</text>
+  <text x="630" y="258" font-family="Arial, sans-serif" font-size="9.5" fill="#34495e">DesignSessionState</text>
+  <text x="630" y="278" font-family="Arial, sans-serif" font-size="9.5" fill="#7f8c8d">stage / artifacts / params / paths</text>
+
+  <!-- Services layer -->
+  <rect x="60" y="275" width="780" height="150" rx="0" fill="none" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="70" y="305" font-family="Times New Roman, serif" font-size="13" font-weight="bold" fill="#2c3e50">Backend Services (Async Work, never in UI thread)</text>
+
+  <rect x="85" y="320" width="220" height="100" rx="0" fill="#fff" stroke="#3498db" stroke-width="2"/>
+  <rect x="85" y="320" width="220" height="26" rx="0" fill="#3498db"/>
+  <text x="195" y="338" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#ffffff">Model Download</text>
+  <text x="105" y="370" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">QThread worker</text>
+  <text x="105" y="390" font-family="Courier New, monospace" font-size="9.5" fill="#34495e">HfSnapshotDownloadRunner</text>
+  <text x="105" y="410" font-family="Courier New, monospace" font-size="9.5" fill="#7f8c8d">or MockDownloaderWorker</text>
+
+  <rect x="325" y="320" width="250" height="100" rx="0" fill="#fff" stroke="#9b59b6" stroke-width="2"/>
+  <rect x="325" y="320" width="250" height="26" rx="0" fill="#9b59b6"/>
+  <text x="450" y="338" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#ffffff">DS3D Generation</text>
+  <text x="345" y="370" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">QProcess subprocess</text>
+  <text x="345" y="390" font-family="Courier New, monospace" font-size="9.5" fill="#34495e">DS3DJobRunner</text>
+  <text x="345" y="410" font-family="Courier New, monospace" font-size="9.5" fill="#7f8c8d">worker_main.py + JSONL events</text>
+
+  <rect x="590" y="320" width="250" height="100" rx="0" fill="#fff" stroke="#27ae60" stroke-width="2"/>
+  <rect x="590" y="320" width="250" height="26" rx="0" fill="#27ae60"/>
+  <text x="715" y="338" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#ffffff">Preview IPC</text>
+  <text x="610" y="370" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">TCP socket server</text>
+  <text x="610" y="390" font-family="Courier New, monospace" font-size="9.5" fill="#34495e">PreviewSocketServer</text>
+  <text x="610" y="410" font-family="Courier New, monospace" font-size="9.5" fill="#7f8c8d">+ jpeg frames</text>
+
+  <!-- Arrows -->
+  <line x1="300" y1="175" x2="330" y2="175" stroke="#3498db" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <text x="315" y="165" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">User intent</text>
+
+  <line x1="570" y1="235" x2="600" y2="235" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="585" y="260" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">state updates (signals)</text>
+
+  <line x1="570" y1="320" x2="325" y2="345" stroke="#9b59b6" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#arrowDash)"/>
+  <text x="490" y="300" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">Controller dispatches jobs</text>
+
+  <rect x="60" y="445" width="780" height="95" rx="0" fill="#f8f9fa" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="80" y="475" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#2c3e50">Key constraint (from code comments)</text>
+  <text x="80" y="498" font-family="Arial, sans-serif" font-size="10" fill="#34495e">
+    Controller exposes signals + methods and never holds/imports View.
+  </text>
+  <text x="80" y="520" font-family="Arial, sans-serif" font-size="10" fill="#7f8c8d">Long-running work is executed by QThread/QProcess services only.</text>
+</svg>
+

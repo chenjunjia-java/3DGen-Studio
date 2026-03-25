@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image
 
 from ds3d_api.events import EventEmitter
+from ds3d_api.preprocess.pad_utils import processPreviewFrame
 
 
 @dataclass(slots=True)
@@ -25,9 +26,13 @@ class PreviewRequest:
     numSamplesPerRay: int
     maxRayBatch: int
     isDragging: bool
+    renderMode: str
 
     @staticmethod
     def from_payload(payload: dict) -> "PreviewRequest":
+        render_mode = str(payload.get("renderMode", "rgb")).strip().lower() or "rgb"
+        if render_mode not in {"rgb", "normal", "wireframe", "pbr"}:
+            render_mode = "rgb"
         return PreviewRequest(
             requestId=int(payload.get("requestId", 0)),
             azimuthDeg=float(payload.get("azimuthDeg", 0.0)),
@@ -39,6 +44,7 @@ class PreviewRequest:
             numSamplesPerRay=max(8, int(payload.get("numSamplesPerRay", 64))),
             maxRayBatch=max(4096, int(payload.get("maxRayBatch", 160000))),
             isDragging=bool(payload.get("isDragging", False)),
+            renderMode=render_mode,
         )
 
 
@@ -57,6 +63,10 @@ class PreviewSocketServer:
         self._latest_request: Optional[PreviewRequest] = None
         self._last_camera_request: Optional[PreviewRequest] = None
         self._dragging_active: bool = False
+
+    @property
+    def port(self) -> int:
+        return self._port
 
     def start(self) -> None:
         server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -109,18 +119,53 @@ class PreviewSocketServer:
         is_dragging: bool,
         error: str = "",
         jpeg_quality: int = 75,
+        preview_width: int | None = None,
+        preview_height: int | None = None,
     ) -> None:
+        """Send a rendered frame to the preview client.
+
+        Args:
+            image: Rendered RGB frame (square, from algorithm)
+            request_id: Request ID for tracking
+            is_dragging: Whether user is currently dragging
+            error: Error message if any
+            jpeg_quality: JPEG encoding quality
+            preview_width: Target preview width (uses last request if not provided)
+            preview_height: Target preview height (uses last request if not provided)
+        """
         client = self._client_sock
         if client is None:
             return
+
+        # Get preview dimensions from last request if not provided
+        if preview_width is None or preview_height is None:
+            last_req = self.getLastCameraRequest()
+            if last_req is not None:
+                preview_width = preview_width or last_req.width
+                preview_height = preview_height or last_req.height
+            else:
+                preview_width = preview_width or image.shape[1]
+                preview_height = preview_height or image.shape[0]
+
+        # Process frame: resize to preview window size
+        output_image = image
         try:
-            jpeg = _encode_jpeg(image, quality=jpeg_quality)
+            output_image = processPreviewFrame(
+                renderedFrame=image,
+                previewWidth=preview_width,
+                previewHeight=preview_height,
+            )
+        except Exception as e:
+            self._emitter.log("warning", f"[PreviewSocket] Frame processing failed: {e}")
+
+        try:
+            jpeg = _encode_jpeg(output_image, quality=jpeg_quality)
             header = {
                 "type": "preview_frame",
                 "requestId": int(request_id),
                 "isDragging": bool(is_dragging),
-                "width": int(image.shape[1]),
-                "height": int(image.shape[0]),
+                "width": int(output_image.shape[1]),
+                "height": int(output_image.shape[0]),
                 "error": str(error or ""),
             }
             header_bytes = json.dumps(header, ensure_ascii=False).encode("utf-8")

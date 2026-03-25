@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m pytest application/Scripts/algorithm/DS3D/tests/test_loss_selection.py -v)",
+      "Bash(conda info:*)",
+      "Bash(D:/Anaconda/envs/dynamicScale123/python.exe -m pytest application/Scripts/algorithm/DS3D/tests/test_loss_selection.py -v)",
+      "Bash(D:/Anaconda/envs/dynamicScale123/python.exe -m unittest discover -s application/Scripts/algorithm/DS3D/tests -p \"test_loss_selection.py\" -v)",
+      "Bash(gh pr:*)"
+    ]
+  }
+}

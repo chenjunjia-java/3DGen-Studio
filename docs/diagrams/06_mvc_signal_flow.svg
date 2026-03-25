@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" width="900" height="620">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2c3e50"/>
+    </marker>
+    <marker id="arrowSignal" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#e74c3c"/>
+    </marker>
+    <marker id="arrowSlot" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#3498db"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="900" height="620" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="450" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="bold" fill="#2c3e50">Figure 6: MVC + Signal/Slot Message Flow Architecture</text>
+
+  <!-- UI Thread Boundary -->
+  <rect x="30" y="50" width="840" height="250" rx="0" fill="#f8f9fa" stroke="#27ae60" stroke-width="2" stroke-dasharray="8,4"/>
+  <text x="60" y="75" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#27ae60">UI Thread (Main Qt Event Loop)</text>
+
+  <!-- View Layer -->
+  <rect x="50" y="90" width="200" height="180" rx="0" fill="#fff" stroke="#3498db" stroke-width="2"/>
+  <rect x="50" y="90" width="200" height="28" rx="0" fill="#3498db"/>
+  <text x="150" y="110" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#fff">View Layer</text>
+
+  <rect x="65" y="130" width="170" height="35" rx="0" fill="#ecf0f1" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="150" y="152" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">DesignWindow</text>
+
+  <rect x="65" y="175" width="170" height="35" rx="0" fill="#ecf0f1" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="150" y="197" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">PreviewWidget</text>
+
+  <rect x="65" y="220" width="170" height="35" rx="0" fill="#ecf0f1" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="150" y="242" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">Panel Widgets</text>
+
+  <!-- Controller Layer -->
+  <rect x="350" y="90" width="200" height="180" rx="0" fill="#fff" stroke="#e74c3c" stroke-width="2"/>
+  <rect x="350" y="90" width="200" height="28" rx="0" fill="#e74c3c"/>
+  <text x="450" y="110" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#fff">Controller Layer</text>
+
+  <rect x="365" y="130" width="170" height="35" rx="0" fill="#ecf0f1" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="450" y="152" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">DesignController</text>
+
+  <rect x="365" y="175" width="170" height="35" rx="0" fill="#ecf0f1" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="450" y="197" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">ModelHubController</text>
+
+  <rect x="365" y="220" width="170" height="35" rx="0" fill="#ecf0f1" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="450" y="242" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">pyqtSignal emitters</text>
+
+  <!-- Model Layer -->
+  <rect x="650" y="90" width="200" height="180" rx="0" fill="#fff" stroke="#9b59b6" stroke-width="2"/>
+  <rect x="650" y="90" width="200" height="28" rx="0" fill="#9b59b6"/>
+  <text x="750" y="110" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#fff">Model Layer</text>
+
+  <rect x="665" y="130" width="170" height="35" rx="0" fill="#ecf0f1" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="750" y="152" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">DesignSessionState</text>
+
+  <rect x="665" y="175" width="170" height="35" rx="0" fill="#ecf0f1" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="750" y="197" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">ModelCatalog</text>
+
+  <rect x="665" y="220" width="170" height="35" rx="0" fill="#ecf0f1" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="750" y="242" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">AppConfig</text>
+
+  <!-- Arrows View -> Controller -->
+  <line x1="250" y1="150" x2="350" y2="150" stroke="#3498db" stroke-width="1.5" marker-end="url(#arrowSlot)"/>
+  <text x="300" y="142" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#3498db">slot()</text>
+
+  <line x1="250" y1="195" x2="350" y2="195" stroke="#3498db" stroke-width="1.5" marker-end="url(#arrowSlot)"/>
+  <text x="300" y="187" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#3498db">setImage()</text>
+
+  <!-- Arrows Controller -> View (Signals) -->
+  <path d="M350 170 L300 170 L300 220 L250 220" stroke="#e74c3c" stroke-width="1.5" fill="none" marker-end="url(#arrowSignal)"/>
+  <text x="275" y="210" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#e74c3c">signal.emit()</text>
+
+  <!-- Arrows Controller -> Model -->
+  <line x1="550" y1="150" x2="650" y2="150" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="600" y="142" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">read/write</text>
+
+  <!-- Background Thread Boundary -->
+  <rect x="30" y="320" width="840" height="180" rx="0" fill="#f8f9fa" stroke="#e67e22" stroke-width="2" stroke-dasharray="8,4"/>
+  <text x="60" y="345" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#e67e22">Background Threads (QThread / QProcess)</text>
+
+  <!-- Service Layer -->
+  <rect x="100" y="360" width="180" height="120" rx="0" fill="#fff" stroke="#e67e22" stroke-width="2"/>
+  <rect x="100" y="360" width="180" height="25" rx="0" fill="#e67e22"/>
+  <text x="190" y="378" text-anchor="middle" font-family="Times New Roman, serif" font-size="10" font-weight="bold" fill="#fff">DS3DJobRunner</text>
+  <text x="190" y="410" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">QProcess Worker</text>
+  <text x="190" y="430" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">JSONL Parser</text>
+  <text x="190" y="450" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">Preview Socket Client</text>
+
+  <rect x="360" y="360" width="180" height="120" rx="0" fill="#fff" stroke="#e67e22" stroke-width="2"/>
+  <rect x="360" y="360" width="180" height="25" rx="0" fill="#e67e22"/>
+  <text x="450" y="378" text-anchor="middle" font-family="Times New Roman, serif" font-size="10" font-weight="bold" fill="#fff">HFDownloader</text>
+  <text x="450" y="410" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">QThread Worker</text>
+  <text x="450" y="430" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">Snapshot API</text>
+  <text x="450" y="450" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">Progress Callbacks</text>
+
+  <rect x="620" y="360" width="180" height="120" rx="0" fill="#fff" stroke="#e67e22" stroke-width="2"/>
+  <rect x="620" y="360" width="180" height="25" rx="0" fill="#e67e22"/>
+  <text x="710" y="378" text-anchor="middle" font-family="Times New Roman, serif" font-size="10" font-weight="bold" fill="#fff">HistoryStorage</text>
+  <text x="710" y="410" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">File I/O Service</text>
+  <text x="710" y="430" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">Metadata JSON</text>
+  <text x="710" y="450" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">Thumbnail Cache</text>
+
+  <!-- Controller to Service arrows -->
+  <line x1="400" y1="270" x2="190" y2="360" stroke="#2c3e50" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arrow)"/>
+  <line x1="450" y1="270" x2="450" y2="360" stroke="#2c3e50" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arrow)"/>
+  <line x1="500" y1="270" x2="710" y2="360" stroke="#2c3e50" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arrow)"/>
+
+  <!-- Signal return arrows -->
+  <path d="M190 360 L190 330 L400 330 L400 270" stroke="#e74c3c" stroke-width="1" fill="none" stroke-dasharray="3,2" marker-end="url(#arrowSignal)"/>
+
+  <!-- Legend -->
+  <rect x="30" y="520" width="840" height="85" rx="0" fill="#f8f9fa" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="50" y="545" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#2c3e50">Legend</text>
+
+  <line x1="50" y1="570" x2="100" y2="570" stroke="#3498db" stroke-width="2" marker-end="url(#arrowSlot)"/>
+  <text x="115" y="574" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">Slot Call (Direct)</text>
+
+  <line x1="250" y1="570" x2="300" y2="570" stroke="#e74c3c" stroke-width="2" marker-end="url(#arrowSignal)"/>
+  <text x="315" y="574" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">Signal Emit (Queued)</text>
+
+  <line x1="450" y1="570" x2="500" y2="570" stroke="#2c3e50" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#arrow)"/>
+  <text x="515" y="574" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">Async Dispatch</text>
+
+  <rect x="650" y="560" width="20" height="20" rx="0" fill="#f8f9fa" stroke="#27ae60" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="680" y="574" font-family="Arial, sans-serif" font-size="10" fill="#2c3e50">Thread Boundary</text>
+
+  <!-- Key insight -->
+  <text x="450" y="598" text-anchor="middle" font-family="Times New Roman, serif" font-size="10" font-style="italic" fill="#7f8c8d">
+    Invariant: UI thread never blocks; all heavy computation delegated to QThread/QProcess workers
+  </text>
+</svg>

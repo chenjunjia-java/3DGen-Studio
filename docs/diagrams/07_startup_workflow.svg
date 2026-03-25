@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 680" width="900" height="680">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2c3e50"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="900" height="680" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="450" y="25" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="bold" fill="#2c3e50">Figure 7: Application Startup &amp; State Restore Workflow</text>
+
+  <!-- Phase 1: Bootstrap -->
+  <rect x="30" y="45" width="260" height="280" rx="0" fill="#ecf0f1" stroke="#3498db" stroke-width="2"/>
+  <text x="160" y="68" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#3498db">Phase 1: Bootstrap</text>
+
+  <rect x="45" y="85" width="230" height="35" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="160" y="100" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">main.py Entry Point</text>
+  <text x="160" y="113" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">sys.path setup</text>
+
+  <rect x="45" y="130" width="230" height="35" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="160" y="145" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">_bootstrapQtPluginPaths()</text>
+  <text x="160" y="158" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">QT_PLUGIN_PATH / Conda paths</text>
+
+  <rect x="45" y="175" width="230" height="35" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="160" y="190" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">QApplication(sys.argv)</text>
+  <text x="160" y="203" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Qt event loop init</text>
+
+  <rect x="45" y="220" width="230" height="35" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="160" y="235" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">_load_qss(demo, hub, designer)</text>
+  <text x="160" y="248" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Stylesheet concatenation</text>
+
+  <rect x="45" y="265" width="230" height="50" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="160" y="280" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">AppPaths.ensure()</text>
+  <text x="160" y="293" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Create: cacheDir, modelsDir,</text>
+  <text x="160" y="305" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">hfCacheDir, exportsDir, historyDir</text>
+
+  <!-- Phase 2: Controller Init -->
+  <rect x="320" y="45" width="260" height="280" rx="0" fill="#ecf0f1" stroke="#e67e22" stroke-width="2"/>
+  <text x="450" y="68" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#e67e22">Phase 2: Controller Init</text>
+
+  <rect x="335" y="85" width="230" height="35" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="450" y="100" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">ModelHubController()</text>
+  <text x="450" y="113" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">catalog = ModelCatalog.load()</text>
+
+  <rect x="335" y="130" width="230" height="35" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="450" y="145" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">ModelCatalog.from_json()</text>
+  <text x="450" y="158" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Parse model_catalog.json</text>
+
+  <rect x="335" y="175" width="230" height="35" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="450" y="190" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">DownloadStateStore.restore()</text>
+  <text x="450" y="203" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Load persisted progress</text>
+
+  <rect x="335" y="220" width="230" height="35" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="450" y="235" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">Window.show()</text>
+  <text x="450" y="248" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">UI visible to user</text>
+
+  <rect x="335" y="265" width="230" height="50" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="450" y="280" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">controller.startup()</text>
+  <text x="450" y="293" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Verify downloads, check deps,</text>
+  <text x="450" y="305" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">emit initial UI state</text>
+
+  <!-- Phase 3: Dependency Check -->
+  <rect x="610" y="45" width="260" height="280" rx="0" fill="#ecf0f1" stroke="#9b59b6" stroke-width="2"/>
+  <text x="740" y="68" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#9b59b6">Phase 3: Dependency Ready</text>
+
+  <rect x="625" y="85" width="230" height="45" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="740" y="100" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">_ensureDependenciesReady()</text>
+  <text x="740" y="113" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Check: SD1.5, Zero123, BLIP</text>
+  <text x="740" y="123" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Validate model_index.json</text>
+
+  <rect x="625" y="140" width="230" height="45" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="740" y="155" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">_find_latest_snapshot()</text>
+  <text x="740" y="168" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">HF cache: models--{repo}</text>
+  <text x="740" y="178" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">snapshots/{commit_hash}/</text>
+
+  <rect x="625" y="195" width="230" height="45" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="740" y="210" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">_missing_files() validation</text>
+  <text x="740" y="223" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Check: unet/config.json,</text>
+  <text x="740" y="233" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">vae/config.json, scheduler/</text>
+
+  <rect x="625" y="250" width="230" height="60" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="740" y="270" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">Result</text>
+  <text x="740" y="285" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#27ae60">✓ Ready: proceed to generation</text>
+  <text x="740" y="298" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#e74c3c">✗ Missing: toast error, open Hub</text>
+
+  <!-- Flow arrows -->
+  <line x1="290" y1="180" x2="320" y2="180" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="580" y1="180" x2="610" y2="180" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Timing annotation -->
+  <rect x="30" y="340" width="840" height="50" rx="0" fill="#f8f9fa" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="450" y="365" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-style="italic" fill="#2c3e50">
+    Startup Latency: Bootstrap (~50ms) + Controller Init (~100ms) + Dependency Check (~200ms for 4 models)
+  </text>
+
+  <!-- Sequence Diagram -->
+  <rect x="30" y="400" width="840" height="265" rx="0" fill="none" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="50" y="425" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#2c3e50">Sequence Diagram</text>
+
+  <!-- Lifelines -->
+  <line x1="100" y1="445" x2="100" y2="640" stroke="#bdc3c7" stroke-width="1" stroke-dasharray="4,2"/>
+  <line x1="250" y1="445" x2="250" y2="640" stroke="#bdc3c7" stroke-width="1" stroke-dasharray="4,2"/>
+  <line x1="400" y1="445" x2="400" y2="640" stroke="#bdc3c7" stroke-width="1" stroke-dasharray="4,2"/>
+  <line x1="550" y1="445" x2="550" y2="640" stroke="#bdc3c7" stroke-width="1" stroke-dasharray="4,2"/>
+  <line x1="700" y1="445" x2="700" y2="640" stroke="#bdc3c7" stroke-width="1" stroke-dasharray="4,2"/>
+  <line x1="820" y1="445" x2="820" y2="640" stroke="#bdc3c7" stroke-width="1" stroke-dasharray="4,2"/>
+
+  <!-- Actors -->
+  <rect x="70" y="445" width="60" height="25" rx="0" fill="#3498db"/>
+  <text x="100" y="462" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#fff">main()</text>
+
+  <rect x="205" y="445" width="90" height="25" rx="0" fill="#27ae60"/>
+  <text x="250" y="462" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#fff">QApplication</text>
+
+  <rect x="355" y="445" width="90" height="25" rx="0" fill="#e67e22"/>
+  <text x="400" y="462" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#fff">Controller</text>
+
+  <rect x="505" y="445" width="90" height="25" rx="0" fill="#9b59b6"/>
+  <text x="550" y="462" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#fff">ModelCatalog</text>
+
+  <rect x="655" y="445" width="90" height="25" rx="0" fill="#e74c3c"/>
+  <text x="700" y="462" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#fff">AppPaths</text>
+
+  <rect x="780" y="445" width="80" height="25" rx="0" fill="#34495e"/>
+  <text x="820" y="462" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#fff">FileSystem</text>
+
+  <!-- Messages -->
+  <line x1="100" y1="490" x2="250" y2="490" stroke="#2c3e50" stroke-width="1" marker-end="url(#arrow)"/>
+  <text x="175" y="485" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#2c3e50">QApplication()</text>
+
+  <line x1="100" y1="510" x2="700" y2="510" stroke="#2c3e50" stroke-width="1" marker-end="url(#arrow)"/>
+  <text x="400" y="505" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#2c3e50">ensure()</text>
+
+  <line x1="700" y1="530" x2="820" y2="530" stroke="#2c3e50" stroke-width="1" marker-end="url(#arrow)"/>
+  <text x="760" y="525" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#2c3e50">mkdir -p</text>
+
+  <line x1="100" y1="555" x2="400" y2="555" stroke="#2c3e50" stroke-width="1" marker-end="url(#arrow)"/>
+  <text x="250" y="550" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#2c3e50">ModelHubController()</text>
+
+  <line x1="400" y1="575" x2="550" y2="575" stroke="#2c3e50" stroke-width="1" marker-end="url(#arrow)"/>
+  <text x="475" y="570" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#2c3e50">load()</text>
+
+  <line x1="550" y1="595" x2="820" y2="595" stroke="#2c3e50" stroke-width="1" marker-end="url(#arrow)"/>
+  <text x="685" y="590" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#2c3e50">read model_catalog.json</text>
+
+  <line x1="100" y1="620" x2="400" y2="620" stroke="#27ae60" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="250" y="615" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#27ae60">startup() → ready</text>
+</svg>

@@ -20,6 +20,8 @@ class AppPaths:
     modelsDir: Path
     hfCacheDir: Path
     stateFile: Path
+    # Output directory for job results (uses configured outputDir or cacheDir/jobs)
+    outputDir: Path
 
     @staticmethod
     def default() -> "AppPaths":
@@ -31,14 +33,17 @@ class AppPaths:
             cfg = AppConfigStore().load()
             models = cfg.modelsDir
             hf_cache = cfg.huggingfaceCacheDir
+            output_dir = cfg.effectiveOutputDir
         except Exception:
             models = base / "cachedir"
             hf_cache = models / "huggingface"
+            output_dir = models / "jobs"
         state = base / "state.json"
-        return AppPaths(baseDir=base, modelsDir=models, hfCacheDir=hf_cache, stateFile=state)
+        return AppPaths(baseDir=base, modelsDir=models, hfCacheDir=hf_cache, stateFile=state, outputDir=output_dir)
 
     def ensure(self) -> None:
         self.baseDir.mkdir(parents=True, exist_ok=True)
         self.modelsDir.mkdir(parents=True, exist_ok=True)
         self.hfCacheDir.mkdir(parents=True, exist_ok=True)
+        self.outputDir.mkdir(parents=True, exist_ok=True)
 

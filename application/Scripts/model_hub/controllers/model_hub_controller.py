@@ -48,6 +48,7 @@ class ModelHubController(QObject):
         self._state_store = StateStore(self._paths.stateFile)
         self._snapshot = StateSnapshot(downloads={})
         self._catalog_items: list[ModelItem] = []
+        self._algorithm_descriptions: dict[str, str] = {}
         self._selected_model_id: str | None = None
         self._last_state_save_at = 0.0
         self._download_thread: QThread | None = None
@@ -60,11 +61,11 @@ class ModelHubController(QObject):
         self._loadState()
         self._loadCarouselImages()
         # Prefer DS3D dependencies as the default selection for this app.
-        prefer = ["ds3d_sd15", "ds3d_zero123", "ds3d_blip"]
-        for mid in prefer:
-            if any(x.id == mid for x in self._catalog_items):
-                self.selectModel(mid)
-                return
+        # Keep it data-driven: the order comes from model_catalog.json.
+        ds3d_items = [x for x in self._catalog_items if str(x.id).startswith("ds3d_")]
+        if ds3d_items:
+            self.selectModel(ds3d_items[0].id)
+            return
         if self._catalog_items:
             self.selectModel(self._catalog_items[0].id)
 
@@ -96,6 +97,66 @@ class ModelHubController(QObject):
     def getSelectedModelId(self) -> str | None:
         return self._selected_model_id
 
+    def getAlgorithmDescription(self, algo_id: str) -> str:
+        algo_id = str(algo_id or "").strip()
+        if not algo_id:
+            return ""
+        return str(self._algorithm_descriptions.get(algo_id, "") or "")
+
+    def getDs3dDependencyReadiness(self) -> tuple[bool, list[str]]:
+        """Return (ready, missingDisplayNames) for DS3D dependency models."""
+        deps = [x for x in self._catalog_items if str(x.id).startswith("ds3d_")]
+        if not deps:
+            return False, []
+
+        missing: list[str] = []
+        any_state_updated = False
+        for item in deps:
+            model_id = str(item.id)
+            state = self._snapshot.downloads.get(model_id)
+
+            # If not marked completed, re-check disk completeness to handle:
+            # - first launch without saved state
+            # - state drift after manual file copy
+            if state is None or state.status != "completed":
+                if self._verifyModelCompleteness(model_id, item):
+                    if state is None:
+                        state = self._getOrInitState(model_id, item)
+                    completed_state = state.withProgress(
+                        bytes_downloaded=state.totalBytes if state.totalBytes > 0 else 1,
+                        total_bytes=state.totalBytes if state.totalBytes > 0 else 1,
+                        speed_bps=0.0,
+                        status="completed",
+                    )
+                    self._snapshot.downloads[model_id] = completed_state
+                    any_state_updated = True
+                    # Keep the current view consistent if it's displaying this model.
+                    self.downloadStateChanged.emit(model_id, self._toDownloadVM(completed_state))
+                    continue
+
+            # If still not completed, treat it as missing.
+            state = state or self._getOrInitState(model_id, item)
+            if state.status != "completed":
+                missing.append(str(item.displayName or model_id))
+
+        if any_state_updated:
+            self._saveStateThrottled()
+
+        return (len(missing) == 0), missing
+
+    def refreshPathsAndVerifyModels(self) -> None:
+        """Refresh paths from config and re-verify model download states.
+
+        Call this after cache directory is changed in settings to update
+        the internal paths and re-check if models need to be downloaded.
+        """
+        # Reload paths from updated config
+        self._paths = AppPaths.default()
+        self._paths.ensure()
+
+        # Re-verify all DS3D dependency models and update their states
+        self._reverifyAllModels()
+
     def startDownload(self, model_id: str) -> None:
         if self._downloading_model_id is not None and self._downloading_model_id != model_id:
             self.toastRequested.emit("warning", "已有下载任务进行中，请先暂停/完成后再切换下载。")
@@ -117,7 +178,7 @@ class ModelHubController(QObject):
             self._snapshot.downloads[model_id] = completed_state
             self._saveStateThrottled()
             self.downloadStateChanged.emit(model_id, self._toDownloadVM(completed_state))
-            self.toastRequested.emit("info", f"模型文件已存在，无需重复下载")
+            self.toastRequested.emit("info", "模型文件已存在，无需重复下载")
             return
 
         state = self._getOrInitState(model_id, item)
@@ -355,9 +416,17 @@ class ModelHubController(QObject):
         catalog = ModelCatalog(catalog_path=catalog_path)
         items, err = catalog.load()
         self._catalog_items = items
-        self.modelListChanged.emit([self._toListItemVM(x) for x in items])
         if err:
             self.toastRequested.emit("warning", err)
+
+        # Load algorithm descriptions BEFORE emitting modelListChanged
+        # so that getAlgorithmDescription() works when UI updates
+        algo_desc, algo_err = catalog.loadAlgorithmDescriptions()
+        self._algorithm_descriptions = algo_desc
+        if algo_err:
+            self.toastRequested.emit("warning", algo_err)
+
+        self.modelListChanged.emit([self._toListItemVM(x) for x in items])
 
     def _loadState(self) -> None:
         snapshot, err = self._state_store.load()
@@ -376,9 +445,9 @@ class ModelHubController(QObject):
         self._snapshot = StateSnapshot(downloads=normalized)
 
         # Verify completeness of DS3D dependencies after loading state
-        for model_id in ["ds3d_sd15", "ds3d_zero123", "ds3d_blip"]:
-            item = next((x for x in self._catalog_items if x.id == model_id), None)
-            if item is None:
+        for item in self._catalog_items:
+            model_id = str(item.id)
+            if not model_id.startswith("ds3d_"):
                 continue
 
             state = self._snapshot.downloads.get(model_id)
@@ -514,36 +583,97 @@ class ModelHubController(QObject):
         if not model_id.startswith("ds3d_"):
             return False
 
-        # Map model IDs to their repo IDs and required files
-        model_key = model_id.replace("ds3d_", "")
+        def _hasWildcard(p: str) -> bool:
+            return any(ch in p for ch in ["*", "?", "[", "]"])
 
-        def _missing_files(base: Path, key: str) -> list[str]:
-            if key in {"sd15", "zero123"}:
-                req = [
-                    "model_index.json",
-                    "unet/config.json",
-                    "vae/config.json",
-                    "scheduler/scheduler_config.json",
-                ]
-                return [r for r in req if not (base / r).exists()]
-            if key == "blip":
-                miss: list[str] = []
-                if not any((base / f).exists() for f in ["pytorch_model.bin", "model.safetensors"]):
-                    miss.append("pytorch_model.bin|model.safetensors")
-                for r in ["config.json", "preprocessor_config.json"]:
-                    if not (base / r).exists():
-                        miss.append(r)
-                return miss
-            return ["<unknown_key>"]
+        def _existsOrLink(p: Path) -> bool:
+            """True if path exists OR is a symlink entry (even if broken)."""
+            try:
+                return p.exists() or p.is_symlink()
+            except OSError:
+                return False
 
-        def _find_latest_snapshot(repo_id: str) -> Path | None:
+        def _isSnapshotComplete(base: Path, patterns: list[str]) -> bool:
+            pats = [str(x).strip() for x in (patterns or []) if str(x).strip()]
+            if not pats:
+                # Best-effort generic heuristic when no allow patterns are provided.
+                # New DS3D deps should set hfAllowPatterns in model_catalog.json to avoid this path.
+                for f in ["model_index.json", "pytorch_model.bin", "model.safetensors", "config.json"]:
+                    if _existsOrLink(base / f):
+                        return True
+                try:
+                    return any(base.rglob("*"))
+                except Exception:
+                    return False
+
+            # More general rule:
+            # - Treat allowPatterns primarily as a download allowlist, not strict "all must exist".
+            # - Still enforce any *explicit file paths* listed (no wildcards).
+            # - Then use an offline heuristic: require "some config" + "some weights".
+            explicit_other_required: list[str] = []
+            explicit_weight_candidates: list[str] = []
+            for pat in pats:
+                p = str(pat).strip().lstrip("/\\")
+                if not p:
+                    continue
+                if _hasWildcard(p):
+                    continue
+                # Don't treat directory-ish patterns as explicit requirements.
+                if p.endswith("/") or p.endswith("\\"):
+                    continue
+                lower = p.lower()
+                if lower.endswith(".bin") or lower.endswith(".safetensors"):
+                    explicit_weight_candidates.append(p)
+                else:
+                    explicit_other_required.append(p)
+
+            for p in explicit_other_required:
+                if not _existsOrLink(base / p):
+                    return False
+
+            if explicit_weight_candidates:
+                if not any(_existsOrLink(base / p) for p in explicit_weight_candidates):
+                    return False
+
+            # Core config signals (diffusers/transformers style).
+            has_config = any(
+                _existsOrLink(base / name)
+                for name in ["model_index.json", "config.json", "preprocessor_config.json"]
+            )
+            if not has_config:
+                # some repos keep config nested; be permissive
+                try:
+                    has_config = any(base.rglob("config.json")) or any(base.rglob("model_index.json"))
+                except Exception:
+                    has_config = False
+            if not has_config:
+                return False
+
+            # Core weights: accept either safetensors or bin anywhere under snapshot.
+            has_weights = False
+            try:
+                has_weights = any(base.rglob("*.safetensors")) or any(base.rglob("*.bin"))
+            except Exception:
+                has_weights = False
+            if not has_weights:
+                return False
+
+            return True
+
+        def _find_complete_snapshot(repo_id: str, patterns: list[str]) -> Path | None:
+            """Return the newest *complete* snapshot dir, if any.
+
+            Important: HuggingFace cache may contain multiple snapshot folders,
+            and the newest one can be incomplete (e.g., interrupted download).
+            """
             try:
                 hf_cache = self._paths.hfCacheDir.resolve()
                 models_dir = (hf_cache / "hub" / f"models--{repo_id.replace('/', '--')}").resolve()
                 snapshots = models_dir / "snapshots"
                 if not snapshots.exists():
                     return None
-                candidates = []
+
+                candidates: list[Path] = []
                 for p in snapshots.iterdir():
                     try:
                         if p.is_dir():
@@ -552,19 +682,70 @@ class ModelHubController(QObject):
                         continue
                 if not candidates:
                     return None
+
                 # newest mtime first
                 candidates.sort(key=lambda p: p.stat().st_mtime if p.exists() else 0.0, reverse=True)
-                return candidates[0]
+                for snap in candidates:
+                    if _isSnapshotComplete(snap, patterns):
+                        return snap
+                return None
             except Exception:
                 return None
 
         # Check HuggingFace cache directory
         if item.hfRepoId:
-            snap = _find_latest_snapshot(item.hfRepoId)
+            hf_cache = self._paths.hfCacheDir.resolve()
+            models_dir = (hf_cache / "hub" / f"models--{item.hfRepoId.replace('/', '--')}").resolve()
+            allow = list(item.hfAllowPatterns or [])
+
+            snap = _find_complete_snapshot(item.hfRepoId, allow)
             if snap is not None and snap.exists():
-                snap_missing = _missing_files(snap, model_key)
-                if not snap_missing:
-                    return True
+                return True
+
+            # Fallback: if user manually copied files into the repo folder (no snapshots),
+            # consider it complete when patterns are satisfied there.
+            if models_dir.exists():
+                return _isSnapshotComplete(models_dir, allow)
 
         return False
+
+    def _reverifyAllModels(self) -> None:
+        """Re-verify download states for all catalog models after path change."""
+        any_state_updated = False
+        for item in self._catalog_items:
+            model_id = str(item.id)
+            state = self._snapshot.downloads.get(model_id)
+
+            # Check if files are complete at the new location
+            is_complete = self._verifyModelCompleteness(model_id, item)
+
+            if is_complete:
+                # Mark as completed if not already
+                if state is None or state.status != "completed":
+                    if state is None:
+                        state = self._getOrInitState(model_id, item)
+                    completed_state = state.withProgress(
+                        bytes_downloaded=state.totalBytes if state.totalBytes > 0 else 1,
+                        total_bytes=state.totalBytes if state.totalBytes > 0 else 1,
+                        speed_bps=0.0,
+                        status="completed",
+                    )
+                    self._snapshot.downloads[model_id] = completed_state
+                    any_state_updated = True
+                    self.downloadStateChanged.emit(model_id, self._toDownloadVM(completed_state))
+            else:
+                # Files not found at new location - reset to not_started if was completed
+                if state is not None and state.status == "completed":
+                    new_state = state.withProgress(
+                        bytes_downloaded=0,
+                        total_bytes=state.totalBytes,
+                        speed_bps=0.0,
+                        status="not_started",
+                    )
+                    self._snapshot.downloads[model_id] = new_state
+                    any_state_updated = True
+                    self.downloadStateChanged.emit(model_id, self._toDownloadVM(new_state))
+
+        if any_state_updated:
+            self._saveStateThrottled()
 

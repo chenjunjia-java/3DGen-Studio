@@ -16,6 +16,7 @@ from PyQt6.QtWidgets import (
     QProgressBar,
     QSizePolicy,
     QStatusBar,
+    QTextEdit,
     QVBoxLayout,
     QWidget,
 )
@@ -87,6 +88,23 @@ class ModelHubWindow(QMainWindow):
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(14)
 
+        # Top bar with settings button
+        top_bar = QHBoxLayout()
+        top_bar.setContentsMargins(12, 0, 12, 0)
+        top_bar.addStretch(1)
+
+        self._settings_btn = QPushButton(main)
+        self._settings_btn.setObjectName("settingsButton")
+        self._settings_btn.setFixedSize(32, 32)
+        self._settings_btn.setToolTip("设置")
+        settings_icon_path = self._project_root / "application" / "RawAssets" / "Sprites" / "Icons" / "Icon_setting.png"
+        if settings_icon_path.exists():
+            self._settings_btn.setIcon(QIcon(str(settings_icon_path)))
+        self._settings_btn.clicked.connect(self._onSettingsClicked)
+        top_bar.addWidget(self._settings_btn)
+
+        main_layout.addLayout(top_bar)
+
         # Top: carousel + placeholder preview panel (right)
         top_row = QHBoxLayout()
         top_row.setSpacing(14)
@@ -109,12 +127,23 @@ class ModelHubWindow(QMainWindow):
         preview_frame.setObjectName("previewFrame")
         preview_layout = QVBoxLayout(preview_frame)
         preview_layout.setContentsMargins(12, 12, 12, 12)
-        preview_layout.setSpacing(0)
-        preview_placeholder = QLabel("", preview_frame)
-        preview_placeholder.setSizePolicy(
+        preview_layout.setSpacing(8)
+
+        self._algo_desc_label = QLabel("ALGORITHM DESCRIPTION", preview_frame)
+        self._algo_desc_label.setObjectName("algoDescLabel")
+
+        self._algo_desc = QTextEdit(preview_frame)
+        self._algo_desc.setObjectName("algoDescText")
+        self._algo_desc.setReadOnly(True)
+        self._algo_desc.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._algo_desc.setPlaceholderText("—")
+        self._algo_desc.setSizePolicy(
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding
         )
-        preview_layout.addWidget(preview_placeholder, 1)
+        self._algo_desc.setText("")
+
+        preview_layout.addWidget(self._algo_desc_label, 0)
+        preview_layout.addWidget(self._algo_desc, 1)
 
         top_row.addWidget(carousel_frame, 3)
         top_row.addWidget(preview_frame, 2)
@@ -183,7 +212,7 @@ class ModelHubWindow(QMainWindow):
         self._start_gen_btn = QPushButton("START GENERATION", download_frame)
         self._start_gen_btn.setObjectName("startGenerationButton")
         self._start_gen_btn.clicked.connect(self._onStartGenerationClicked)
-        self._start_gen_btn.setEnabled(True)
+        self._start_gen_btn.setEnabled(False)
 
         self._progress = QProgressBar(download_frame)
         self._progress.setObjectName("downloadProgress")
@@ -279,6 +308,7 @@ class ModelHubWindow(QMainWindow):
             self._dep_list.addItem(di)
         if self._dep_list.count() > 0:
             self._dep_list.setCurrentRow(0)
+        self._refreshStartGenerationEnabled()
 
     def _onSelectedModelChanged(self, item: object) -> None:
         mi: ModelDetailsVM = item  # type: ignore[assignment]
@@ -298,8 +328,12 @@ class ModelHubWindow(QMainWindow):
 
         self._download_btn.setEnabled(mi.downloadEnabled)
         self._download_btn.setText(mi.downloadButtonText)
+        self._refreshStartGenerationEnabled()
 
     def _onDownloadStateChanged(self, model_id: str, state_obj: object) -> None:
+        # Always update "start generation" gating when any dependency's state changes.
+        if str(model_id) in getattr(self, "_dep_model_ids", set()):
+            self._refreshStartGenerationEnabled()
         if self._current_model_id != model_id:
             return
         state: DownloadStateVM = state_obj  # type: ignore[assignment]
@@ -362,6 +396,11 @@ class ModelHubWindow(QMainWindow):
         if current is None:
             return
         algo_id = str(current.data(Qt.ItemDataRole.UserRole) or "")
+        try:
+            desc = self._controller.getAlgorithmDescription(algo_id)
+        except Exception:
+            desc = ""
+        self._algo_desc.setText(desc or "—")
         if algo_id != "ds3d":
             return
         # Ensure a dependency is selected (drives details panel + download).
@@ -381,6 +420,15 @@ class ModelHubWindow(QMainWindow):
         self._controller.startDownload(self._current_model_id)
 
     def _onStartGenerationClicked(self) -> None:
+        ready, missing = self._controller.getDs3dDependencyReadiness()
+        if not ready:
+            if missing:
+                self._controller.toastRequested.emit(
+                    "warning", "依赖未下载完成，无法开始生成：" + ", ".join(missing)
+                )
+            else:
+                self._controller.toastRequested.emit("warning", "依赖未下载完成，无法开始生成。")
+            return
         # Lazy import to keep model hub boot fast.
         from designer.views.design_window import DesignWindow
 
@@ -392,12 +440,48 @@ class ModelHubWindow(QMainWindow):
         self._designer_window.show()
         self.close()  # Close the model hub window after opening designer
 
+    def _refreshStartGenerationEnabled(self) -> None:
+        try:
+            ready, _missing = self._controller.getDs3dDependencyReadiness()
+        except Exception:
+            ready = False
+        self._start_gen_btn.setEnabled(bool(ready))
+
     def _onPauseResumeClicked(self) -> None:
         # We infer pause/resume based on button text which is driven by state updates.
         if self._pause_btn.text() == "▶":
             self._controller.resumeDownload()
         else:
             self._controller.pauseDownload()
+
+    def _onSettingsClicked(self) -> None:
+        """Handle settings button click - open settings dialog."""
+        from model_hub.views.dialogs.settings_dialog import SettingsDialog
+
+        dialog = SettingsDialog(
+            project_root=self._project_root,
+            parent=self,
+        )
+        dialog.configSaved.connect(self._onConfigSaved)
+        dialog.exec()
+
+    def _onConfigSaved(self) -> None:
+        """Handle configuration saved event - refresh config-dependent state."""
+        # Re-apply HuggingFace environment with new config
+        from shared.app_config import AppConfigStore
+
+        store = AppConfigStore()
+        config = store.load()
+        store.applyHuggingFaceEnv(config)
+
+        # Refresh controller paths and re-verify model download states
+        self._controller.refreshPathsAndVerifyModels()
+
+        # Refresh start generation button state based on new verification
+        self._refreshStartGenerationEnabled()
+
+        # Show success message
+        self.statusBar().showMessage("配置已保存并生效", 3000)
 
     def _makeSpecCard(self, parent: QWidget, title: str, value: str) -> QFrame:
         frame = QFrame(parent)

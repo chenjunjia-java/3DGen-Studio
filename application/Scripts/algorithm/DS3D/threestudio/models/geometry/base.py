@@ -1,3 +1,4 @@
+import os
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -89,9 +90,12 @@ class BaseImplicitGeometry(BaseGeometry):
                     self.cfg.isosurface_resolution
                 ).to(self.device)
             elif self.cfg.isosurface_method == "mt":
+                # Use absolute path based on DS3D module location
+                ds3d_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+                tets_path = os.path.join(ds3d_dir, "load", "tets", f"{self.cfg.isosurface_resolution}_tets.npz")
                 self.isosurface_helper = MarchingTetrahedraHelper(
                     self.cfg.isosurface_resolution,
-                    f"load/tets/{self.cfg.isosurface_resolution}_tets.npz",
+                    tets_path,
                 ).to(self.device)
             else:
                 raise AttributeError(
@@ -178,6 +182,17 @@ class BaseImplicitGeometry(BaseGeometry):
             threestudio.debug("First run isosurface to get a tight bounding box ...")
             with torch.no_grad():
                 mesh_coarse = self._isosurface(self.bbox)
+
+            # Check if coarse mesh is empty or has no vertices
+            if mesh_coarse.v_pos.shape[0] == 0:
+                threestudio.warn(
+                    "Coarse isosurface extraction produced an empty mesh. "
+                    "This may indicate issues with the SDF field or isosurface settings. "
+                    "Falling back to original bounding box."
+                )
+                mesh = self._isosurface(self.bbox, fine_stage=True)
+                return mesh
+
             vmin, vmax = mesh_coarse.v_pos.amin(dim=0), mesh_coarse.v_pos.amax(dim=0)
             vmin_ = (vmin - (vmax - vmin) * 0.1).max(self.bbox[0])
             vmax_ = (vmax + (vmax - vmin) * 0.1).min(self.bbox[1])

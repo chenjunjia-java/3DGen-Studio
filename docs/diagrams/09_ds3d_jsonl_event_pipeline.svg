@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2c3e50"/>
+    </marker>
+    <marker id="arrowWarn" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#e67e22"/>
+    </marker>
+    <marker id="arrowDash" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="none" stroke="#7f8c8d" stroke-width="1"/>
+    </marker>
+  </defs>
+
+  <rect width="900" height="600" fill="#ffffff"/>
+  <text x="450" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#2c3e50">Figure 9: DS3DJobRunner JSONL Event Streaming Pipeline</text>
+
+  <rect x="40" y="55" width="820" height="505" rx="0" fill="none" stroke="#2c3e50" stroke-width="2"/>
+
+  <!-- Job spec -->
+  <rect x="70" y="95" width="360" height="130" rx="0" fill="#ecf0f1" stroke="#3498db" stroke-width="2"/>
+  <rect x="70" y="95" width="360" height="28" rx="0" fill="#3498db"/>
+  <text x="250" y="114" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#ffffff">DS3DJobSpec � QProcess args</text>
+  <text x="90" y="145" font-family="Courier New, monospace" font-size="9.2" fill="#34495e">jobId, imagePath, configPath</text>
+  <text x="90" y="165" font-family="Courier New, monospace" font-size="9.2" fill="#34495e">modelRoot, outputDir, gpu</text>
+  <text x="90" y="185" font-family="Courier New, monospace" font-size="9.2" fill="#34495e">mode=train/test/export, preprocessOnly</text>
+  <text x="90" y="205" font-family="Courier New, monospace" font-size="9.2" fill="#7f8c8d">overrides[] + export_* flags</text>
+
+  <!-- Runner / parser -->
+  <rect x="450" y="95" width="380" height="250" rx="0" fill="#fff" stroke="#9b59b6" stroke-width="2"/>
+  <rect x="450" y="95" width="380" height="28" rx="0" fill="#9b59b6"/>
+  <text x="640" y="114" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#ffffff">DS3DJobRunner</text>
+  <text x="470" y="150" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">QProcess stdout/stderr</text>
+  <text x="470" y="172" font-family="Courier New, monospace" font-size="9.2" fill="#34495e">_stdout_buf += data</text>
+  <text x="470" y="192" font-family="Courier New, monospace" font-size="9.2" fill="#7f8c8d">normalize: replace(\"\\r\",\"\\n\")</text>
+  <text x="470" y="212" font-family="Courier New, monospace" font-size="9.2" fill="#7f8c8d">buffer cap ~2MB � warn + truncate tail</text>
+
+  <rect x="470" y="230" width="340" height="55" rx="0" fill="#f8f9fa" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="640" y="255" text-anchor="middle" font-family="Courier New, monospace" font-size="9.2" fill="#2c3e50">json.loads(line) � ev_type switch</text>
+  <text x="640" y="274" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.2" fill="#7f8c8d">stage/progress/artifact/render_port/log/error</text>
+
+  <!-- Worker -->
+  <rect x="70" y="250" width="360" height="175" rx="0" fill="#fff" stroke="#e67e22" stroke-width="2"/>
+  <rect x="70" y="250" width="360" height="28" rx="0" fill="#e67e22"/>
+  <text x="250" y="269" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#ffffff">worker_main.py (Subprocess)</text>
+  <text x="90" y="308" font-family="Courier New, monospace" font-size="9.2" fill="#34495e">JobRequest � runJob(req)</text>
+  <text x="90" y="328" font-family="Courier New, monospace" font-size="9.2" fill="#34495e">emit JSONL events to stdout</text>
+  <text x="90" y="348" font-family="Courier New, monospace" font-size="9.2" fill="#7f8c8d">PreviewSocketServer port is reported via render_port</text>
+  <text x="90" y="368" font-family="Arial, sans-serif" font-size="9.2" fill="#7f8c8d">stderr is forwarded as log messages</text>
+
+  <!-- Preview connection trigger -->
+  <line x1="450" y1="200" x2="430" y2="360" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowDash)"/>
+  <text x="440" y="245" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">render_port event</text>
+
+  <!-- JSONL event arrows -->
+  <line x1="430" y1="330" x2="450" y2="330" stroke="#9b59b6" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="432" y="312" text-anchor="start" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">stdout: JSONL lines</text>
+
+  <line x1="250" y1="225" x2="450" y2="225" stroke="#3498db" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <text x="350" y="213" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7f8c8d">start(spec) � args</text>
+
+  <!-- Legend -->
+  <rect x="70" y="445" width="760" height="120" rx="0" fill="#f8f9fa" stroke="#bdc3c7" stroke-width="1.2"/>
+  <text x="90" y="475" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#2c3e50">Qt Signals Emitted by DS3DJobRunner</text>
+  <text x="90" y="500" font-family="Courier New, monospace" font-size="9.2" fill="#34495e">stageChanged(jobId, stageName)</text>
+  <text x="90" y="520" font-family="Courier New, monospace" font-size="9.2" fill="#34495e">progressChanged(jobId, stage, current, total, message)</text>
+  <text x="90" y="540" font-family="Courier New, monospace" font-size="9.2" fill="#7f8c8d">artifactEmitted, previewFrameEmitted, logEmitted, errorEmitted, finished</text>
+  <text x="730" y="530" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#e67e22">warn on buffer overflow</text>
+</svg>
+

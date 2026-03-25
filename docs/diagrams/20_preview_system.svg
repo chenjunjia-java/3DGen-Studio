@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700" width="900" height="700">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2c3e50"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="900" height="700" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="450" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="bold" fill="#2c3e50">Figure 20: Real-Time Preview System Architecture</text>
+
+  <!-- Overview -->
+  <rect x="30" y="50" width="840" height="160" rx="0" fill="#f8f9fa" stroke="#3498db" stroke-width="2"/>
+  <rect x="30" y="50" width="840" height="28" rx="0" fill="#3498db"/>
+  <text x="450" y="70" text-anchor="middle" font-family="Times New Roman, serif" font-size="13" font-weight="bold" fill="#fff">System Overview: Bidirectional Preview Communication</text>
+
+  <!-- UI Thread -->
+  <rect x="50" y="95" width="350" height="95" rx="0" fill="#fff" stroke="#27ae60" stroke-width="2"/>
+  <rect x="50" y="95" width="350" height="22" rx="0" fill="#27ae60"/>
+  <text x="225" y="110" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff">UI Thread (DesignController)</text>
+
+  <rect x="65" y="125" width="150" height="55" rx="0" fill="#ecf0f1" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="140" y="145" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2c3e50">Camera State</text>
+  <text x="140" y="162" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">az, el, dist, fovy</text>
+  <text x="140" y="175" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">isDragging, renderMode</text>
+
+  <rect x="230" y="125" width="150" height="55" rx="0" fill="#ecf0f1" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="305" y="145" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2c3e50">Request Builder</text>
+  <text x="305" y="162" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">_buildPreviewPayload()</text>
+  <text x="305" y="175" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">width, height, samples</text>
+
+  <!-- Worker Process -->
+  <rect x="500" y="95" width="350" height="95" rx="0" fill="#fff" stroke="#e67e22" stroke-width="2"/>
+  <rect x="500" y="95" width="350" height="22" rx="0" fill="#e67e22"/>
+  <text x="675" y="110" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff">Worker Process (DS3D)</text>
+
+  <rect x="515" y="125" width="150" height="55" rx="0" fill="#fef5e7" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="590" y="145" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2c3e50">PreviewServer</text>
+  <text x="590" y="162" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">TCP localhost</text>
+  <text x="590" y="175" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">port from render_port</text>
+
+  <rect x="680" y="125" width="150" height="55" rx="0" fill="#fef5e7" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="755" y="145" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2c3e50">Renderer</text>
+  <text x="755" y="162" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">render_preview()</text>
+  <text x="755" y="175" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">JPEG encode</text>
+
+  <!-- Bidirectional Arrow -->
+  <line x1="400" y1="145" x2="500" y2="145" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="450" y="138" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#3498db">request JSON</text>
+
+  <line x1="500" y1="165" x2="400" y2="165" stroke="#e67e22" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="450" y="178" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#e67e22">JPEG frame</text>
+
+  <!-- Adaptive Rendering -->
+  <rect x="30" y="230" width="420" height="200" rx="0" fill="#f8f9fa" stroke="#9b59b6" stroke-width="2"/>
+  <rect x="30" y="230" width="420" height="28" rx="0" fill="#9b59b6"/>
+  <text x="240" y="250" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#fff">(a) Adaptive Quality Strategy</text>
+
+  <rect x="50" y="270" width="180" height="70" rx="0" fill="#fff" stroke="#27ae60" stroke-width="1.5"/>
+  <text x="140" y="290" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#27ae60">Dragging Mode</text>
+  <text x="140" y="308" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">Resolution: 64×64</text>
+  <text x="140" y="323" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">Samples: 24, Batch: 12K</text>
+  <text x="140" y="338" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-style="italic" fill="#7f8c8d">~30ms latency</text>
+
+  <rect x="250" y="270" width="180" height="70" rx="0" fill="#fff" stroke="#3498db" stroke-width="1.5"/>
+  <text x="340" y="290" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#3498db">Idle Mode</text>
+  <text x="340" y="308" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">Resolution: 256×256</text>
+  <text x="340" y="323" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#2c3e50">Samples: 96, Batch: 80K</text>
+  <text x="340" y="338" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-style="italic" fill="#7f8c8d">~100ms latency</text>
+
+  <!-- Throttle mechanism -->
+  <rect x="50" y="355" width="380" height="60" rx="0" fill="#fff" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="240" y="375" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">Request Throttling</text>
+  <text x="240" y="395" text-anchor="middle" font-family="Courier New, monospace" font-size="9" fill="#7f8c8d">QTimer interval: 33ms (30 FPS max)</text>
+  <text x="240" y="410" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Debounce rapid camera updates via _preview_dirty flag</text>
+
+  <!-- Render Modes -->
+  <rect x="470" y="230" width="420" height="200" rx="0" fill="#f8f9fa" stroke="#e67e22" stroke-width="2"/>
+  <rect x="470" y="230" width="420" height="28" rx="0" fill="#e67e22"/>
+  <text x="680" y="250" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#fff">(b) Multi-Mode Rendering</text>
+
+  <rect x="490" y="270" width="90" height="70" rx="0" fill="#fff" stroke="#27ae60" stroke-width="1"/>
+  <text x="535" y="295" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#27ae60">RGB</text>
+  <text x="535" y="315" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Shaded color</text>
+  <text x="535" y="330" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Default</text>
+
+  <rect x="595" y="270" width="90" height="70" rx="0" fill="#fff" stroke="#3498db" stroke-width="1"/>
+  <text x="640" y="295" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#3498db">Normal</text>
+  <text x="640" y="315" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Surface normal</text>
+  <text x="640" y="330" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Geometry check</text>
+
+  <rect x="700" y="270" width="90" height="70" rx="0" fill="#fff" stroke="#9b59b6" stroke-width="1"/>
+  <text x="745" y="295" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#9b59b6">Wireframe</text>
+  <text x="745" y="315" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Mesh edges</text>
+  <text x="745" y="330" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Topology view</text>
+
+  <rect x="805" y="270" width="70" height="70" rx="0" fill="#fff" stroke="#e74c3c" stroke-width="1"/>
+  <text x="840" y="295" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#e74c3c">PBR</text>
+  <text x="840" y="315" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Material</text>
+  <text x="840" y="330" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Preview</text>
+
+  <!-- Mode switch diagram -->
+  <rect x="490" y="355" width="380" height="60" rx="0" fill="#fff" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="680" y="375" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2c3e50">Mode Switching via Toolbar</text>
+  <text x="680" y="395" text-anchor="middle" font-family="Courier New, monospace" font-size="9" fill="#7f8c8d">setRenderMode(mode) → _preview_dirty = True</text>
+  <text x="680" y="410" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7f8c8d">Immediate refresh on next timer tick</text>
+
+  <!-- Frame Processing -->
+  <rect x="30" y="450" width="840" height="130" rx="0" fill="#f8f9fa" stroke="#2c3e50" stroke-width="2"/>
+  <rect x="30" y="450" width="840" height="28" rx="0" fill="#2c3e50"/>
+  <text x="450" y="470" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#fff">(c) Frame Processing Pipeline</text>
+
+  <!-- Pipeline stages -->
+  <rect x="50" y="495" width="120" height="70" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="110" y="515" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2c3e50">Receive Binary</text>
+  <text x="110" y="535" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">_recv_exact(4)</text>
+  <text x="110" y="555" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">header_len + payload</text>
+
+  <rect x="190" y="495" width="120" height="70" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="250" y="515" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2c3e50">Parse JSON</text>
+  <text x="250" y="535" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">json.loads(header)</text>
+  <text x="250" y="555" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">requestId, error</text>
+
+  <rect x="330" y="495" width="120" height="70" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="390" y="515" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2c3e50">Decode JPEG</text>
+  <text x="390" y="535" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">QImage.fromData()</text>
+  <text x="390" y="555" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">RGB888 format</text>
+
+  <rect x="470" y="495" width="120" height="70" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="530" y="515" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2c3e50">Filter Old</text>
+  <text x="530" y="535" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">requestId check</text>
+  <text x="530" y="555" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">Drop stale frames</text>
+
+  <rect x="610" y="495" width="120" height="70" rx="0" fill="#fff" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="670" y="515" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2c3e50">Emit Signal</text>
+  <text x="670" y="535" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">frameReady.emit(img)</text>
+  <text x="670" y="555" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#7f8c8d">Qt signal queue</text>
+
+  <rect x="750" y="495" width="100" height="70" rx="0" fill="#27ae60" stroke="#1e8449" stroke-width="1"/>
+  <text x="800" y="515" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#fff">Display</text>
+  <text x="800" y="535" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#fff">PreviewWidget</text>
+  <text x="800" y="555" text-anchor="middle" font-family="Courier New, monospace" font-size="8" fill="#fff">paintEvent</text>
+
+  <!-- Arrows -->
+  <line x1="170" y1="530" x2="190" y2="530" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="310" y1="530" x2="330" y2="530" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="450" y1="530" x2="470" y2="530" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="590" y1="530" x2="610" y2="530" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="730" y1="530" x2="750" y2="530" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Performance Note -->
+  <rect x="30" y="600" width="840" height="80" rx="0" fill="#2c3e50"/>
+  <text x="450" y="625" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#fff">Performance Characteristics</text>
+  <text x="450" y="650" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#ecf0f1">
+    Network overhead: &lt;1ms (localhost)  |  JPEG decode: ~2ms  |  Signal dispatch: ~0.1ms  |  Total latency: 30-100ms
+  </text>
+  <text x="450" y="670" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-style="italic" fill="#7f8c8d">
+    Invariant: Preview frame rate ≥ 10 FPS during interaction, ≥ 5 FPS during training
+  </text>
+</svg>

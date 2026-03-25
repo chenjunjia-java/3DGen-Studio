@@ -132,3 +132,34 @@ class ModelCatalog:
         except Exception as exc:  # noqa: BLE001 - we want resilient UI startup
             return _defaultCatalog(), f"加载 model_catalog.json 失败，已使用默认数据：{exc}"
 
+    def loadAlgorithmDescriptions(self) -> tuple[dict[str, str], str | None]:
+        """Load algorithm descriptions from optional 'algorithms' section.
+
+        Expected schema (optional):
+        {
+          "algorithms": [
+            {"id": "ds3d", "description": "...", ...}
+          ]
+        }
+        """
+        try:
+            text = self._catalog_path.read_text(encoding="utf-8")
+            payload = json.loads(text)
+            raw_algos = payload.get("algorithms", [])
+            if raw_algos is None:
+                return {}, None
+            if not isinstance(raw_algos, list):
+                raise ValueError("model_catalog.json: 'algorithms' must be a list")
+
+            desc_map: dict[str, str] = {}
+            for raw in raw_algos:
+                if not isinstance(raw, Mapping):
+                    continue
+                algo_id = str(raw.get("id", "")).strip()
+                desc = str(raw.get("description", "")).strip()
+                if algo_id:
+                    desc_map[algo_id] = desc
+            return desc_map, None
+        except Exception as exc:  # noqa: BLE001 - resilient UI startup
+            return {}, f"加载算法描述失败：{exc}"
+
